@@ -2485,6 +2485,7 @@ function warmCombatPoses() {
 // Keeps the town, character and class-select heroes in step once their art has loaded
 setInterval(() => {
     if (document.hidden) return;
-    if (typeof syncHeroSprites === 'function') syncHeroSprites();
+    // The town and tent heroes cannot be seen during a battle
+    if (typeof syncHeroSprites === 'function' && !(typeof battleOnScreen === 'function' && battleOnScreen())) syncHeroSprites();
     try { warmCombatPoses(); } catch (e) {}
 }, 500);

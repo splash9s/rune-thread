@@ -167,11 +167,22 @@ async function refreshBindEmail() {
     // Show a Gmail link failure reason (from the OAuth return) once
     const errEl = document.getElementById('bind-msg');
     if (errEl && window.bindErrorMsg) { errEl.textContent = window.bindErrorMsg; window.bindErrorMsg = null; }
+    // Not signed in (offline play): Sign in with Gmail instead of Bind
+    document.getElementById('settings-signin-box')?.classList.toggle('hidden', !!user);
     if (!btn) return;
     // Bind Gmail only for guests; hidden for offline play and for linked accounts
     if (!user || !user.is_anonymous) { btn.classList.add('hidden'); return; }
     btn.classList.remove('hidden');
     btn.disabled = false;
+}
+// Settings, offline play: sign in with Gmail. The page leaves for Google; on return cloudStart keeps this
+// browser's save unless the Gmail's cloud save is newer.
+async function settingsSignInGmail() {
+    const msg = document.getElementById('bind-msg');
+    if (msg) msg.textContent = '';
+    saveGame(); // the latest progress is stored with its time before leaving
+    const started = await cloudSignInGmail();
+    if (!started && msg) msg.textContent = 'Gmail sign-in could not start. Check your connection and try again.';
 }
 async function bindGmail() {
     const msg = document.getElementById('bind-msg');
@@ -1604,7 +1615,8 @@ setInterval(() => {
 function syncCombatInfo() {
     ['header-player-name', 'header-base-lv', 'header-job-lv', 'top-base-exp-text', 'top-job-exp-text', 'town-gold', 'town-diamonds'].forEach(id => {
         const src = document.getElementById(id), dst = document.getElementById(id + '-c');
-        if (src && dst) dst.innerText = src.innerText;
+        // textContent: reading innerText forced a layout of the whole page on every update
+        if (src && dst && dst.textContent !== src.textContent) dst.textContent = src.textContent;
     });
     ['top-base-exp-bar', 'top-job-exp-bar'].forEach(id => {
         const src = document.getElementById(id), dst = document.getElementById(id + '-c');
@@ -2259,6 +2271,8 @@ function switchView(viewName) {
         let el = document.getElementById(id);
         if (el) el.classList.add('hidden');
     });
+    // Back from a battle: redraw the pages updateUI skipped while it was on screen
+    if (viewName !== 'combat' && uiBattleStale) { uiBattleStale = false; updateUI(); }
     // Music: town theme everywhere except combat (combat sets its own track when a stage starts)
     if (viewName !== 'combat') setMusicTrack(viewName === 'character' ? 'tent' : 'town'); // tent has its own music
     // Refresh badges on every screen change, so the character page shows current point alerts
@@ -6655,16 +6669,26 @@ function renderElementStats() {
         }).join('');
 }
 
+// During a battle updateUI runs on every attack. The pages that cannot be seen then (inventory, equipment, skills,
+// character select, town and tent heroes) are skipped and redrawn on the first page change after the battle
+// (switchView). Redrawing them every attack took ~30 ms on a PC and made the battle lag on tablets.
+let uiBattleStale = false;
+function battleOnScreen() {
+    const v = document.getElementById('view-combat');
+    return !!v && !v.classList.contains('hidden');
+}
 function updateUI() {
+    const inBattle = battleOnScreen();
+    if (inBattle) uiBattleStale = true;
     if (typeof applyHomeArt === 'function') applyHomeArt(); // tent and pet house levels show on screen
     // Wanderer Samurai: a 2px black outline on every pose (CSS, so it stays 2px at any size)
     document.body.classList.toggle('samurai-worn', !!(player.equipped && player.equipped.costume && player.equipped.costume.costumeId === 'wanderer_samurai'));
     if (typeof towerRenderParty === 'function') towerRenderParty(); // Warded Tower party strip
-    if (typeof renderCreateStats === 'function') renderCreateStats(); // character select stat window
-    syncHeroSprites();
+    if (!inBattle && typeof renderCreateStats === 'function') renderCreateStats(); // character select stat window
+    if (!inBattle) syncHeroSprites();
     if (typeof updateQuestTabButton === 'function') updateQuestTabButton();
     if (typeof refreshShopAndAlerts === 'function') refreshShopAndAlerts();
-    renderInventoryFilters();
+    if (!inBattle) renderInventoryFilters();
     renderElementStats();
     let derived = getDerivedStats();
     player.hp = Math.min(player.hp, derived.maxHp);
@@ -6718,7 +6742,7 @@ function updateUI() {
 
     syncCombatInfo();
 
-    let eqContainer = document.getElementById('equipment-slots-container');
+    let eqContainer = inBattle ? null : document.getElementById('equipment-slots-container');
     if (eqContainer) {
         // One graphic per slot, no text. Equipped gear shows its own picture (item.img) when it has one.
         const EQUIP_SLOTS = [
@@ -6758,9 +6782,9 @@ function updateUI() {
         eqContainer.innerHTML = EQUIP_SLOTS.map(eqSlot).join('');
     }
 
-    let invGrid = document.getElementById('inventory-grid');
+    let invGrid = inBattle ? null : document.getElementById('inventory-grid');
     if (invGrid) {
-        invGrid.innerHTML = '';
+        let invHtml = ''; // built as one string and written once (adding to innerHTML per cell re-parsed the whole grid each time)
         if (!Array.isArray(player.inventory)) player.inventory = new Array(BAG_MAX_SLOTS).fill(null);
         while (player.inventory.length < BAG_MAX_SLOTS) player.inventory.push(null);
         let filledSlots = 0;
@@ -6774,7 +6798,7 @@ function updateUI() {
             const bulkCls = bulkMode && bulkPick.has(index) ? ' bulk-pick' : '';
             // Rarity shows as a coloured inner border on gear
             const rarityFrame = item && item.slot && item.rarity ? `<span class="absolute pointer-events-none" style="left:6px; top:6px; right:6px; bottom:6px; border:2px solid ${RARITY_HEX[item.rarity] || '#94a3b8'}; border-radius:6px; box-shadow: inset 0 0 6px ${RARITY_HEX[item.rarity] || '#94a3b8'}66;"></span>` : '';
-            invGrid.innerHTML += `
+            invHtml += `
                 <div data-idx="${index}" onclick="event.stopPropagation(); ${bulkMode ? `bulkTogglePick(${index})` : `showItemDetail(${index})`}" draggable="${item ? 'true' : 'false'}" ondragstart="invDragStart(event, ${index})" ondragover="invDragOver(event)" ondrop="invDrop(event, ${index})" ondragend="invDragEnd()" class="${bulkCls.trim()} w-[108px] h-[104px] flex flex-col justify-center items-center p-1 text-center cursor-pointer hover:brightness-110 transition relative group ${rInfo ? rInfo.text : 'text-slate-200'}${window.invDetailIndex === index ? ' inv-selected' : ''}" style="background-image:url('assets/pages/character/inventoryslot2.png'); background-size:100% 100%;">
                     ${rarityFrame}
                     <span class="flex items-center justify-center" style="width:70px;height:70px;">${itemIconHTML(item)}</span>
@@ -6786,8 +6810,9 @@ function updateUI() {
         // Closed cells after the open bag slots, shown with the grey slot graphic (not usable)
         const INVENTORY_CELLS = BAG_MAX_SLOTS;
         for (let i = bagSlotCount(); i < INVENTORY_CELLS; i++) {
-            invGrid.innerHTML += `<div class="w-[108px] h-[104px]" style="width:108px; height:104px; background-image:url('assets/pages/character/inventoryslotgrey_q85.webp'); background-size:100% 100%;"></div>`;
+            invHtml += `<div class="w-[108px] h-[104px]" style="width:108px; height:104px; background-image:url('assets/pages/character/inventoryslotgrey_q85.webp'); background-size:100% 100%;"></div>`;
         }
+        invGrid.innerHTML = invHtml;
         let invCountEl = document.getElementById('inventory-count');
         if (invCountEl) invCountEl.innerText = `${filledSlots} / ${bagSlotCount()} slots`;
     }
@@ -6800,7 +6825,7 @@ function updateUI() {
         const fromSkill = skillBonus(s) + costumeAllStat(); // flat stats from skill nodes and the worn costume
         if (statEl) statEl.innerText = `${player.stats[s]}${fromSkill ? ` +${fromSkill}` : ''}${pend ? ` (+${pend})` : ''}`;
     });
-    renderPendingBars();
+    if (!inBattle) renderPendingBars();
 
     const derivedValues = {
         'armor': derived.maxArmor,
@@ -6825,8 +6850,7 @@ function updateUI() {
     el = document.getElementById('sp-count');
     if (el) el.innerText = player.jobSp - pendingSkillTotal();
 
-    renderCharacterSkills();
-    renderSkillPage();
+    if (!inBattle) { renderCharacterSkills(); renderSkillPage(); }
     el = document.getElementById('player-hp-text');
     if (el) el.innerText = `${player.hp} / ${derived.maxHp} HP`;
     player._prevHpNum = player.hp;
@@ -6863,7 +6887,7 @@ function updateUI() {
     el = document.getElementById('player-hp-bar');
     if (el) el.style.width = `${(player.hp / derived.maxHp) * 100}%`;
 
-    renderSetBonusPanel();
+    if (!inBattle) renderSetBonusPanel();
 
     el = document.getElementById('player-potions');
     const potionSlot = player.equipped.potionSlot;
