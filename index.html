@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s18'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s19'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -1189,7 +1189,8 @@
         #rune-acq-panel.open { transform: translateX(0); }
         #rune-acq-panel .rune-acq-head { display: flex; justify-content: space-between; align-items: center; color: #fbbf24; font-size: 15px; font-weight: 900; }
         #rune-acq-panel .rune-acq-close { width: 36px; height: 36px; border-radius: 10px; background: #1e293b; border: 1px solid #b8945a; color: #fbbf24; font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer; }
-        #rune-acq-panel .rune-acq-list { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: row; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 14px; padding-bottom: 6px; }
+        #rune-acq-panel .rune-acq-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: center; gap: 14px; padding: 0 4px 6px; }
+        #rune-acq-panel .rune-acq-list .rune-acq-card { width: min(270px, calc((100% - 36px) / 3)); }
         /* Acquired rune cards in three sizes, shown in one horizontal row */
         .rune-acq-card { max-width: none; flex: none; }
         .rune-acq-small { width: 170px; }
@@ -2567,7 +2568,7 @@
     <script src="js/cloud.js?v=20261126dv"></script>
     <!-- hero-art.js holds the hero art as data URLs (948 KB); only file:// pages need it, web pages load the image files -->
     <script>if (location.protocol === 'file:') document.write('<script src="js/hero-art.js?v=20261118t"><\/script>');</script>
-    <script src="js/hero-body.js?v=20261125hb"></script>
+    <script src="js/hero-body.js?v=20261201hw"></script>
     <script src="js/slowmo.js?v=20261124ef"></script>
     <script src="js/boss-intro.js?v=20261124ef5"></script>
     <script src="js/low-hp.js?v=20261124ef"></script>
@@ -2579,13 +2580,13 @@
     <script src="js/menu-dot.js?v=20261124md"></script>
     <script src="js/stamina.js?v=20261126sr"></script>
     <script src="js/touch-lock.js?v=20261124nd"></script>
-    <script src="js/combat.js?v=20261128rp"></script>
+    <script src="js/combat.js?v=20261201dc"></script>
     <script src="js/crit-fx.js?v=20261124ef"></script>
     <script src="js/landscape.js?v=20261122a"></script>
     <script src="js/bolt-fx.js?v=20261124ef"></script>
     <script src="js/rewarded-ad.js?v=20261126an"></script>
     <script src="js/play-billing.js?v=20261126an"></script>
-    <script src="js/ui.js?v=20261126cz"></script>
+    <script src="js/ui.js?v=20261201pf"></script>
     <script src="js/equip-flash.js?v=20261124ef"></script>
     <script src="js/names-th.js?v=20261126pk"></script>
     <script src="js/i18n.js?v=20261121sf"></script>

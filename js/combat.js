@@ -507,9 +507,8 @@ function showRuneChoices(isNew) {
         const def = RUNE_DEFS[pr.id];
         const rarity = def ? def.rarity : 1;
         const detail = def ? thRuneText(pr.id, runeN(pr.id), def.text(runeN(pr.id))) : pr.desc;
-        // Every acquired rune uses the same big card size as the pick cards
-        const cardW = 270;
-        return `<div class="rune-pick-card rune-acq-card" style="width:${cardW}px;">
+        // Acquired runes use the pick card art; the list wraps into rows and scrolls up and down (CSS: .rune-acq-list)
+        return `<div class="rune-pick-card rune-acq-card">
                 <img class="rune-pick-art" src="assets/combat/runes/bigr${rarity}_q85.webp" alt="">
                 <span class="rune-pick-text">
                     <span class="rune-pick-name">${escapeHtml(thRuneName(pr.id, pr.name))}</span>
@@ -545,7 +544,7 @@ function showRuneChoices(isNew) {
     // Slide-out list of acquired runes, overlaying the pick window
     html += `<div id="rune-acq-panel" style="display:flex; flex-direction:column; gap:12px;">
             <div class="rune-acq-head"><span>Runes acquired (${acquired.length})</span><button onclick="toggleRuneAcquired(false)" class="rune-acq-close">×</button></div>
-            <div class="rune-acq-list" style="display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:flex-start; gap:14px; flex:1; min-height:0; overflow-x:auto; overflow-y:hidden; padding:0 4px 6px;">${acquiredHtml}</div>
+            <div class="rune-acq-list">${acquiredHtml}</div>
         </div></div>`;
     if (isNew) {
         runePickOpen = true;
@@ -773,8 +772,9 @@ function startExpedition(mode, opts = {}) {
             stopCombatTimers(); combatRunId++;
             startCombatTimers(getDerivedStats()); // fresh stats: a rune picked just now counts
         };
-        // Daily Challenge: pick a rune before stage 1 too (the others come after each cleared stage)
-        if (mode === 'daily') checkRuneSelectionPrompt(begin);
+        // Daily Challenge: pick a rune before stage 1 too (the others come after each cleared stage).
+        // The battle music starts with that first rune pick.
+        if (mode === 'daily') { setMusicTrack(isBossStage() ? 'boss' : 'battle'); checkRuneSelectionPrompt(begin); }
         else begin();
     });
 }
@@ -1008,12 +1008,13 @@ function spawnStageMonsters() {
     const derived = getDerivedStats();
     monstersList = [];
     const dailyScale = currentMode === 'daily' ? 0.7 : currentMode === 'tower' ? towerFloorMult(currentStage) : 1;
+    const powerScale = dailyScale * (currentMode === 'daily' ? dailyStageGrowth(currentStage) : 1); // HP and ATK only
     const scaled = (m) => ({
         ...m,
-        hp: Math.floor(m.hp * dailyScale),
-        maxHp: Math.floor(m.maxHp * dailyScale),
-        atkMin: Math.floor(m.atkMin * dailyScale),
-        atkMax: Math.floor(m.atkMax * dailyScale),
+        hp: Math.floor(m.hp * powerScale),
+        maxHp: Math.floor(m.maxHp * powerScale),
+        atkMin: Math.floor(m.atkMin * powerScale),
+        atkMax: Math.floor(m.atkMax * powerScale),
         hit: Math.floor(m.hit * dailyScale),
         flee: Math.floor(m.flee * dailyScale)
     });
@@ -1152,6 +1153,12 @@ function tankCapHere() {
     return 2;
 }
 // Daily Challenge monsters per stage: stages 1-10 have 1-4, 12-20 have 3-5, 22-30 have 4-6 (boss stages are only the boss)
+// Daily Challenge curve: after stage 11, monster HP and ATK grow 3% per stage (stage 21 x1.3, stage 31 x1.6)
+const DAILY_GROWTH_AFTER = 11;
+const DAILY_GROWTH_PER_STAGE = 0.03;
+function dailyStageGrowth(stage) {
+    return 1 + Math.max(0, stage - DAILY_GROWTH_AFTER) * DAILY_GROWTH_PER_STAGE;
+}
 function dailyCountRange() {
     if (currentStage <= 10) return [1, 4];
     if (currentStage <= 20) return [3, 5];

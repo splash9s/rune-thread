@@ -2464,5 +2464,27 @@ function combatPose() {
     };
 }
 
+// Battle poses are built and decoded ahead of time. attack02 / critical02 are only on screen for a moment, so a
+// frame that was still loading or decoding when the swing reached it was skipped (the swing showed only one pose).
+const heroPoseWarmed = {};
+const HERO_WARM_POSES = ['base', 'attack', 'attack02', 'critical', 'critical02', 'block', 'fall'];
+function warmCombatPoses() {
+    const L = heroBodyLoadout();
+    HERO_WARM_POSES.forEach(p => {
+        const f = heroBodyFrame(p, L); // also starts loading the parts of a pose that is not ready yet
+        (Array.isArray(f) ? f : [f]).forEach(fr => {
+            if (!fr || !fr.src || heroPoseWarmed[fr.src]) return;
+            const im = new Image();
+            im.src = fr.src;
+            if (im.decode) im.decode().catch(() => {});
+            heroPoseWarmed[fr.src] = im; // kept so the decoded picture stays ready
+        });
+    });
+}
+
 // Keeps the town, character and class-select heroes in step once their art has loaded
-setInterval(() => { if (!document.hidden && typeof syncHeroSprites === 'function') syncHeroSprites(); }, 500);
+setInterval(() => {
+    if (document.hidden) return;
+    if (typeof syncHeroSprites === 'function') syncHeroSprites();
+    try { warmCombatPoses(); } catch (e) {}
+}, 500);

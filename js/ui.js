@@ -1202,7 +1202,7 @@ function playPlayerAttackAnim(isCrit) {
 // Place a battle frame so its feet point sits on the player's feet (exact size)
 function applyPlayerFrame(img, f, dy = 0) {
     if (!f) return; // still loading
-    img.src = f.src;
+    if (img.getAttribute('src') !== f.src) img.src = f.src; // same picture: not set again every tick
     const S = COMBAT_PLAYER_SCALE;
     img.style.left = (combatHeroFeet().x - (f.fx !== undefined ? f.fx : f.w / 2) * S) + 'px';
     img.style.top = (combatHeroFeet().y - (f.fy !== undefined ? f.fy : f.h) * S + dy * S) + 'px';
