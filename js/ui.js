@@ -7117,7 +7117,7 @@ function renderEventsView() {
     let body = '', foot = '', start = null, sweep = '';
     if (cur === 'daily') {
         const left = Math.max(0, EVENT_LIMIT - st.plays.daily);
-        const status = st.dailyCleared ? 'Cleared today: locked until tomorrow' : `${left} / ${EVENT_LIMIT} plays left today`;
+        const status = isDevAccount() ? 'DEV: unlimited plays' : st.dailyCleared ? 'Cleared today: locked until tomorrow' : `${left} / ${EVENT_LIMIT} plays left today`;
         body = `<p>31 stages with bosses on 11, 21 and 31. Level, skills and gear have no effect. Health potions are disabled and only one resurrection can be used per run.</p><p class="ev-status">${status}</p>`;
         start = { can: eventCanPlay('daily'), js: `startEvent('daily')` };
     } else if (cur === 'gold' || cur === 'xp') {
@@ -7126,7 +7126,7 @@ function renderEventsView() {
         if (!maps.some(m => m.mapKey === eventMapPick[cur])) eventMapPick[cur] = maps[0].mapKey;
         const pick = eventMapPick[cur];
         const left = Math.max(0, EVENT_LIMIT - st.plays[cur]);
-        body = `<p>${cfg.desc}</p><p class="ev-status">${left} / ${EVENT_LIMIT} plays left today</p>`;
+        body = `<p>${cfg.desc}</p><p class="ev-status">${isDevAccount() ? 'DEV: unlimited plays' : `${left} / ${EVENT_LIMIT} plays left today`}</p>`;
         foot = `<div class="ev-maps">${maps.map(m => `<button class="ev-map${m.mapKey === pick ? ' ev-map-on' : ''}" onclick="selectEventMap('${cur}','${m.mapKey}')"><b>${m.label}</b><span>${m.sub}</span></button>`).join('')}</div>`;
         start = { can: eventCanPlay(cur), js: `startEvent('${cur}','${pick}')` };
         // Sweep: a map cleared before can be finished at once for one play, paying the best clear's rewards
@@ -7138,7 +7138,7 @@ function renderEventsView() {
     } else if (cur === 'tower') {
         const left = Math.max(0, 1 - (st.plays.tower || 0));
         body = `<p>${TOWER_FLOORS} floors in the castle. Monsters grow stronger on every floor. Bring two friends. Each friend can join again 3 days after a run. You are paid for each floor you clear.</p>`;
-        foot = `<div class="ev-tower-pick"><p class="ev-status">${left > 0 ? 'One entry per day' : 'Already entered today: back tomorrow'} · ${towerPick.length} / 2 friends</p>${towerFriendsHTML()}</div>`;
+        foot = `<div class="ev-tower-pick"><p class="ev-status">${isDevAccount() ? 'DEV: unlimited entries, no friend cooldown' : left > 0 ? 'One entry per day' : 'Already entered today: back tomorrow'} · ${towerPick.length} / 2 friends</p>${towerFriendsHTML()}</div>`;
         start = { can: eventCanPlay('tower'), js: `towerOpenArrange()` };
         if (towerFriends === null) loadTowerFriends();
     } else if (cur === 'endless') {

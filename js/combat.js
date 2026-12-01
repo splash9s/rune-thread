@@ -2750,7 +2750,11 @@ function sweepEvent(kind, mapKey) {
     if (typeof renderEventsView === 'function') renderEventsView();
 }
 
+// The developer account (confirmed by the server: cloudCheckAdmin sets window.isOwnerAccount) has no event limits
+// and no friend cooldown in the Warded Tower, for testing.
+function isDevAccount() { return window.isOwnerAccount === true; }
 function eventCanPlay(kind) {
+    if (isDevAccount()) return true;
     const st = getEventState();
     if (kind === 'daily' && st.dailyCleared) return false;
     if (kind === 'tower') return st.plays.tower < 1; // Warded Tower: one attempt per day
@@ -2890,6 +2894,7 @@ function buildTowerMap() {
 const TOWER_FRIEND_COOLDOWN_MS = 72 * 3600 * 1000; // a friend can join again 72 hours after their last run
 // Time left (ms) before this friend can join a Tower run again. startTower stamps player.towerCooldowns[id].
 function towerFriendCooldownLeft(id) {
+    if (isDevAccount()) return 0; // DEV: friends can always join
     const last = (player.towerCooldowns || {})[id];
     if (!last) return 0;
     return Math.max(0, last + TOWER_FRIEND_COOLDOWN_MS - Date.now());
