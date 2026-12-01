@@ -915,13 +915,16 @@ function monsterInitialFrame(m, idleCsv, deadArr) {
     const [dx, dy] = typeof sh === 'number' ? [sh, 0] : sh;
     return { src, css: `${opacity}left:${dx}px;top:${dy}px;` };
 }
+// Sprite ticks run every 60 ms. Only values that changed are written: setting the same src or position again
+// made the browser redo image and layout work on every tick, which lagged the battle on tablets.
+function setStyleIf(el, prop, val) { if (el.style[prop] !== val) el.style[prop] = val; }
 function setMonsterFrame(img, src) {
-    img.src = src;
+    if (img.getAttribute('src') !== src) img.src = src;
     const s = MONSTER_SPRITES[img.dataset.sprite];
     const sh = (s && s.shift && s.shift[src]) || [0, 0];
     const [dx, dy] = typeof sh === 'number' ? [sh, 0] : sh;
-    img.style.left = dx + 'px';
-    img.style.top = dy + 'px';
+    setStyleIf(img, 'left', dx + 'px');
+    setStyleIf(img, 'top', dy + 'px');
 }
 const COMBAT_SLIME_FRAMES = 'assets/combat/slime/slimebase_q85.webp';
 // Floating damage number over a combat sprite: bold white normal, bold orange critical
@@ -1204,10 +1207,10 @@ function applyPlayerFrame(img, f, dy = 0) {
     if (!f) return; // still loading
     if (img.getAttribute('src') !== f.src) img.src = f.src; // same picture: not set again every tick
     const S = COMBAT_PLAYER_SCALE;
-    img.style.left = (combatHeroFeet().x - (f.fx !== undefined ? f.fx : f.w / 2) * S) + 'px';
-    img.style.top = (combatHeroFeet().y - (f.fy !== undefined ? f.fy : f.h) * S + dy * S) + 'px';
-    img.style.width = f.w * S + 'px';
-    img.style.height = f.h * S + 'px';
+    setStyleIf(img, 'left', (combatHeroFeet().x - (f.fx !== undefined ? f.fx : f.w / 2) * S) + 'px');
+    setStyleIf(img, 'top', (combatHeroFeet().y - (f.fy !== undefined ? f.fy : f.h) * S + dy * S) + 'px');
+    setStyleIf(img, 'width', f.w * S + 'px');
+    setStyleIf(img, 'height', f.h * S + 'px');
 }
 
 // Equipped pet: the pet's idle art stands beside the player's feet, 10px to the left of the player's feet, on the same ground line.
@@ -1540,10 +1543,10 @@ setInterval(() => {
             if (e < hurtMs) {
                 const hurt = img.dataset.hurtFrames ? img.dataset.hurtFrames.split(',') : [];
                 if (hurt.length) setMonsterFrame(img, hurt[Math.min(hurt.length - 1, Math.floor(e / hurtMs * hurt.length))]);
-                img.style.filter = e < COMBAT_HIT_FLASH_MS ? COMBAT_HIT_FLASH_FILTER : '';
+                setStyleIf(img, 'filter', e < COMBAT_HIT_FLASH_MS ? COMBAT_HIT_FLASH_FILTER : '');
                 return;
             }
-            img.style.filter = e < COMBAT_HIT_FLASH_MS ? COMBAT_HIT_FLASH_FILTER : ''; // the killing hit flashes red too
+            setStyleIf(img, 'filter', e < COMBAT_HIT_FLASH_MS ? COMBAT_HIT_FLASH_FILTER : ''); // the killing hit flashes red too
             if (img.dataset.slowDeath === '1') {
                 // Boss death in slow motion: the death frames step slowly while the body fades out
                 const p = Math.min(1, (e - hurtMs) / Math.max(1, total - hurtMs));
@@ -1564,14 +1567,14 @@ setInterval(() => {
         const redFlashOn = hitAt && elapsed >= 0 && elapsed < COMBAT_HIT_FLASH_MS; // same red flash as the player's sprite
         if (attackOn) {
             // Attack pose has priority and plays to the end; the red flash still shows on a hit
-            img.style.filter = redFlashOn ? COMBAT_HIT_FLASH_FILTER : '';
+            setStyleIf(img, 'filter', redFlashOn ? COMBAT_HIT_FLASH_FILTER : '');
             const aFrames = img.dataset.attackFrames ? img.dataset.attackFrames.split(',') : [img.dataset.attackFrame || COMBAT_SLIME_ATTACK_FRAME];
             setMonsterFrame(img, aFrames[Math.min(aFrames.length - 1, Math.floor(ae / (COMBAT_MONSTER_ATTACK_MS / aFrames.length)))]);
             return;
         }
         if (hurtOn) {
             if (hurt.length) setMonsterFrame(img, hurt[Math.min(hurt.length - 1, Math.floor(elapsed / COMBAT_DAMAGE_FRAME_MS))]);
-            img.style.filter = redFlashOn ? COMBAT_HIT_FLASH_FILTER : '';
+            setStyleIf(img, 'filter', redFlashOn ? COMBAT_HIT_FLASH_FILTER : '');
             return;
         }
         if (img.style.filter) img.style.filter = '';
@@ -6897,7 +6900,7 @@ function updateUI() {
     // Render Monsters Lineup during Combat
     let lineupContainer = document.getElementById('monsters-lineup-container');
     if (lineupContainer && typeof monstersList !== 'undefined') {
-        lineupContainer.innerHTML = '';
+        const cards = []; // built first, then written once (see renderLineupCards)
         let targetIdx = monstersList.findIndex(m => m.hp > 0);
         monstersList.forEach((m, idx) => {
             if (m._prevHp !== undefined && m.hp < m._prevHp) {
@@ -6918,7 +6921,7 @@ function updateUI() {
             const goneAt = m._deathAt ? Date.now() - m._deathAt >= monsterDeathTotalMs(m) : false;
             if (m._attackAt && Date.now() - m._attackAt < 200) {
                 const ago = Date.now() - m._attackAt;
-                setTimeout(() => lungeEl(monsterCardImg(m), COMBAT_MONSTER_LUNGE_PX, ago), 0);
+                setTimeout(() => { const el = monsterCardImg(m); if (el && !el.getAnimations().some(x => !(x instanceof CSSAnimation))) lungeEl(el, COMBAT_MONSTER_LUNGE_PX, ago); }, 0); // a card made new this update resumes the lunge
             }
             if (m._prevHp !== undefined && m.hp > m._prevHp) {
                 const healSel = `#monsters-lineup-container > div:nth-child(${idx + 1}) img`;
@@ -6942,10 +6945,7 @@ function updateUI() {
             const p = (combatEarthMonsterPos && combatEarthMonsterPos[posIdx]) || LINEUP_DEFAULT_POS[Math.min(posIdx, LINEUP_DEFAULT_POS.length - 1)];
             let cardStyle = goneAt ? 'display:none' : '';
             if (p) cardStyle += `${cardStyle ? '; ' : ''}left:${p[0]}px; top:${p[1]}px`;
-            lineupContainer.innerHTML += `
-                <div class="flex flex-col items-center gap-1" data-pos="${posIdx}" data-slot="${hasSlot ? 'y' : ''}"${cardStyle ? ` style="${cardStyle}"` : ''}>
-                    <div style="height:100px; display:flex; align-items:flex-end; justify-content:center; position:relative;">${miniEmbersHTML(m)}${(() => { const sp = monsterSpriteOf(m); const idle = sp ? sp.idle.join(',') : COMBAT_SLIME_FRAMES; const dead = monsterDeathFrames(m); const init = monsterInitialFrame(m, idle, dead); return `<img class="idle-anim monster-idle ${monsterTintClass(m)}${stunEndClass(m)}" data-stunned="${m.status && m.status.kind === 'stun' ? '1' : ''}" data-sprite="${m.id}" data-frames="${idle}" data-hit-at="${m._hitAt || 0}" data-flash-at="${m._flashAt || 0}" data-death-at="${m._deathAt || 0}" data-attack-at="${m._attackAt || 0}" data-lunge-at="${m._animAt || 0}" data-attack-frame="${monsterAttackFrame(m)}" data-attack-frames="${monsterAttackFrames(m).join(',')}" data-hurt-frames="${monsterHurtFrames(m).join(',')}" data-death-frames="${dead.join(',')}" data-death-ms="${monsterDeathMs(m)}" data-death-hurt-ms="${monsterDeathHurtMs(m)}" data-death-total="${monsterDeathTotalMs(m)}" data-slow-death="${monsterIsSlowDeath(m) ? 1 : 0}" src="${init.src}" alt="" style="${init.css}image-rendering:pixelated; pointer-events:none; position:relative; max-width:none; height:auto; flex-shrink:0; animation-delay:-${((idx * 0.37) % 1.8).toFixed(2)}s;${m._hitAt && Date.now() - m._hitAt < COMBAT_HIT_FLASH_MS ? ' filter:' + COMBAT_HIT_FLASH_FILTER + ';' : ''}">`; })()}${stunFxHTML(m)}</div>
-                    <div class="w-[200px] p-2.5 rounded-lg border ${borderColor} flex flex-col gap-1.5 transition-all">
+            const infoHtml = `<div class="w-[200px] p-2.5 rounded-lg border ${borderColor} flex flex-col gap-1.5 transition-all">
                         <div class="flex justify-between items-center gap-2 text-xs">
                             <span class="font-bold text-red-400 truncate">${m.name}</span>
                             <span class="inline-flex items-center justify-center min-w-[84px] h-6 px-2 rounded-full bg-slate-950/70 border border-slate-700">
@@ -6955,11 +6955,59 @@ function updateUI() {
                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700/50">
                             <div class="bg-red-500 h-full transition-all duration-200" style="width: ${hpPct}%"></div>
                         </div>
-                    </div>
-                </div>
-            `;
+                    </div>`;
+            cards.push({ m, posIdx, hasSlot, cardStyle, goneAt, p, fxBefore: miniEmbersHTML(m), imgHtml: (() => { const sp = monsterSpriteOf(m); const idle = sp ? sp.idle.join(',') : COMBAT_SLIME_FRAMES; const dead = monsterDeathFrames(m); const init = monsterInitialFrame(m, idle, dead); return `<img class="idle-anim monster-idle ${monsterTintClass(m)}${stunEndClass(m)}" data-stunned="${m.status && m.status.kind === 'stun' ? '1' : ''}" data-sprite="${m.id}" data-frames="${idle}" data-hit-at="${m._hitAt || 0}" data-flash-at="${m._flashAt || 0}" data-death-at="${m._deathAt || 0}" data-attack-at="${m._attackAt || 0}" data-lunge-at="${m._animAt || 0}" data-attack-frame="${monsterAttackFrame(m)}" data-attack-frames="${monsterAttackFrames(m).join(',')}" data-hurt-frames="${monsterHurtFrames(m).join(',')}" data-death-frames="${dead.join(',')}" data-death-ms="${monsterDeathMs(m)}" data-death-hurt-ms="${monsterDeathHurtMs(m)}" data-death-total="${monsterDeathTotalMs(m)}" data-slow-death="${monsterIsSlowDeath(m) ? 1 : 0}" src="${init.src}" alt="" style="${init.css}image-rendering:pixelated; pointer-events:none; position:relative; max-width:none; height:auto; flex-shrink:0; animation-delay:-${((idx * 0.37) % 1.8).toFixed(2)}s;${m._hitAt && Date.now() - m._hitAt < COMBAT_HIT_FLASH_MS ? ' filter:' + COMBAT_HIT_FLASH_FILTER + ';' : ''}">`; })(), fxAfter: stunFxHTML(m), infoHtml });
         });
+        renderLineupCards(lineupContainer, cards);
     }
+}
+
+// Monster cards: built once per wave, then updated in place. Rebuilding them on every update (as before) recreated
+// every monster picture several times per tick and restarted its animations, which lagged the battle on tablets.
+// An update writes the same data-* values and class a rebuild would, but keeps the picture, its frame and position.
+function lineupCardHtml(c) {
+    return `<div class="flex flex-col items-center gap-1" data-pos="${c.posIdx}" data-slot="${c.hasSlot ? 'y' : ''}"${c.cardStyle ? ` style="${c.cardStyle}"` : ''}>
+                    <div style="height:100px; display:flex; align-items:flex-end; justify-content:center; position:relative;">${c.fxBefore}${c.imgHtml}${c.fxAfter}</div>
+                    ${c.infoHtml}
+                </div>`;
+}
+const lineupTpl = document.createElement('template');
+function renderLineupCards(box, cards) {
+    const kids = box.children;
+    const same = kids.length === cards.length && cards.every((c, i) => kids[i]._mon === c.m);
+    if (!same) {
+        box.innerHTML = cards.map(lineupCardHtml).join('');
+        cards.forEach((c, i) => { const k = kids[i]; k._mon = c.m; k._fx = c.fxBefore + '|' + c.fxAfter; k._info = c.infoHtml; });
+        return;
+    }
+    cards.forEach((c, i) => {
+        const card = kids[i];
+        if (card.dataset.pos !== String(c.posIdx)) card.dataset.pos = String(c.posIdx);
+        const slot = c.hasSlot ? 'y' : '';
+        if (card.dataset.slot !== slot) card.dataset.slot = slot;
+        setStyleIf(card, 'display', c.goneAt ? 'none' : '');
+        if (c.p) { setStyleIf(card, 'left', c.p[0] + 'px'); setStyleIf(card, 'top', c.p[1] + 'px'); }
+        const img = card.querySelector('img.idle-anim');
+        if (img) {
+            lineupTpl.innerHTML = c.imgHtml;
+            const fresh = lineupTpl.content.firstElementChild;
+            if (fresh) for (const at of fresh.attributes) {
+                if ((at.name === 'class' || at.name.startsWith('data-')) && img.getAttribute(at.name) !== at.value) img.setAttribute(at.name, at.value);
+            }
+            const fx = c.fxBefore + '|' + c.fxAfter;
+            if (card._fx !== fx) {
+                card._fx = fx;
+                [...img.parentElement.children].forEach(el => { if (el !== img) el.remove(); });
+                if (c.fxBefore) img.insertAdjacentHTML('beforebegin', c.fxBefore);
+                if (c.fxAfter) img.insertAdjacentHTML('afterend', c.fxAfter);
+            }
+        }
+        if (card._info !== c.infoHtml) {
+            card._info = c.infoHtml;
+            const info = card.lastElementChild;
+            if (info) info.outerHTML = c.infoHtml;
+        }
+    });
 }
 
 // Battle log: collapse / expand. The button label always shows the action it will do.
