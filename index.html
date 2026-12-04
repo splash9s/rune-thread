@@ -1450,7 +1450,7 @@
         <div id="view-signin" class="hidden fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4">
             <!-- Same background as the map select page, blurred -->
             <div aria-hidden="true" class="absolute inset-0" style="background:url(assets/compaign/mapselect02_q85.webp) center/cover no-repeat; filter:blur(8px); transform:scale(1.06);"></div>
-            <div class="relative bg-slate-900/90 border border-amber-500/40 rounded-3xl p-6 max-w-md w-full flex flex-col gap-4 shadow-2xl text-center">
+            <div id="signin-fit" class="relative bg-slate-900/90 border border-amber-500/40 rounded-3xl p-6 max-w-md w-full flex flex-col gap-4 shadow-2xl text-center">
                 <img src="assets/cha/page/rune_thread_logo_v3_q85.webp" alt="Rune Thread" class="mx-auto block" style="width:240px; max-width:100%; height:auto;">
                 <p class="text-xs text-slate-400">Sign in to keep your progress in the cloud.</p>
                 <div class="flex items-center justify-center gap-2 text-xs text-slate-300">
@@ -1483,6 +1483,8 @@
                 <button type="button" onclick="bindGmail()" class="account-link-btn hidden shrink-0 p-0 bg-transparent border-0 cursor-pointer" aria-label="Link Gmail"><img src="assets/cha/page/link_gmail_q85.webp" alt="Link Gmail" style="width:180px; max-width:100%; height:auto; display:block;"></button>
             </div>
             <!-- Game name at the top centre of the page -->
+            <!-- Logo and panels: shrunk as one block to fit short landscape phones (js/fit-panels.js) -->
+            <div id="name-fit" class="relative flex flex-col items-center w-full max-w-3xl shrink-0">
             <img src="assets/cha/page/rune_thread_logo_v3_q85.webp" alt="Rune Thread" class="block mx-auto mb-3 shrink-0" style="width:220px; max-width:60vw; height:auto;">
             <div class="relative flex flex-col md:flex-row gap-4 items-stretch justify-center w-full max-w-3xl shrink-0">
             <!-- Stat window: upgrade the starting stats here -->
@@ -1525,9 +1527,19 @@
                 </button>
             </div>
             </div>
+            </div>
         </div>
 
         <style>
+            /* Android app only: character select on a phone held sideways, stats and character side by side (then js/fit-panels.js shrinks it to fit) */
+            @media (orientation: landscape) and (max-height: 600px) {
+                html.android-app #name-fit > .relative { flex-direction: row; }
+                html.android-app #name-fit #create-stats { width: 15rem; flex: 0 0 15rem; }
+                html.android-app #view-name-select { padding-top: 52px; }
+            }
+            @media (orientation: landscape) and (max-height: 450px) {
+                html.android-app #name-fit > img { display: none !important; }
+            }
             /* Begin Journey plaque: the pressed picture shows while the button is held */
             .begin-btn:active .begin-normal { display: none !important; }
             .begin-btn:active .begin-press { display: block !important; }
@@ -2566,7 +2578,7 @@
     <script src="data/maps.js?v=20261123vc"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-    <script src="js/platform.js?v=20261126an"></script>
+    <script src="js/platform.js?v=20261204fp"></script>
     <script src="js/player.js?v=20261125cs"></script>
     <script src="js/audio.js?v=20261123mv"></script>
     <script src="js/cloud.js?v=20261126dv"></script>
@@ -2587,6 +2599,7 @@
     <script src="js/combat.js?v=20261201dv"></script>
     <script src="js/crit-fx.js?v=20261124ef"></script>
     <script src="js/landscape.js?v=20261122a"></script>
+    <script src="js/fit-panels.js?v=20261204fp"></script>
     <script src="js/bolt-fx.js?v=20261124ef"></script>
     <script src="js/rewarded-ad.js?v=20261126an"></script>
     <script src="js/play-billing.js?v=20261126an"></script>

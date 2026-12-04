@@ -16,3 +16,5 @@ const IS_ANDROID_APP = (function () {
     }
 })();
 function isAndroidApp() { return IS_ANDROID_APP; }
+// CSS hook for app-only layout rules (e.g. the first-play screens in index.html)
+if (IS_ANDROID_APP) document.documentElement.classList.add('android-app');
