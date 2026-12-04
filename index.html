@@ -227,10 +227,14 @@
         .inv-icon-btn { position: relative; display: inline-block; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
         .inv-icon-btn img { width: 100%; height: 100%; display: block; }
         /* Phones held upright: "Play in landscape" button and the turn-your-phone tip (js/landscape.js) */
-        #landscape-btn { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 99990; display: none; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(15, 23, 42, .92); border: 2px solid #fbbf24; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
-        #landscape-go { padding: 8px 16px; border-radius: 999px; border: 0; background: #b45309; color: #fff8e7; font: 800 15px 'Roboto', sans-serif; cursor: pointer; white-space: nowrap; }
-        #landscape-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #334155; color: #fff; font-size: 14px; cursor: pointer; }
-        #landscape-tip { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 99990; display: none; width: min(340px, 90vw); padding: 10px 14px; border-radius: 12px; background: rgba(15, 23, 42, .95); border: 1px solid #fbbf24; color: #fde68a; font: 14px/1.35 'Roboto', sans-serif; text-align: center; }
+        /* Phones held upright: full-screen "turn your phone sideways" cover (js/landscape.js); the game is landscape only */
+        #landscape-cover { position: fixed; inset: 0; z-index: 99995; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; background: #0f172a; color: #e9edf5; text-align: center; font-family: 'Roboto', 'Noto Sans Thai', sans-serif; }
+        #landscape-cover .lc-title { font-size: 20px; color: #fde68a; }
+        #landscape-cover .lc-text { margin: 0; max-width: 300px; font-size: 14px; line-height: 1.45; color: #9aa6bd; }
+        #landscape-cover .lc-phone { width: 46px; height: 78px; border: 4px solid #fbbf24; border-radius: 10px; position: relative; animation: lcTurn 2.4s ease-in-out infinite; margin-bottom: 8px; }
+        #landscape-cover .lc-phone span { position: absolute; left: 50%; bottom: 5px; width: 10px; height: 4px; margin-left: -5px; border-radius: 2px; background: #fbbf24; }
+        @keyframes lcTurn { 0%, 20% { transform: rotate(0deg); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+        #landscape-go { margin-top: 6px; padding: 12px 26px; border-radius: 999px; border: 2px solid #fbbf24; background: #b45309; color: #fff8e7; font: 800 16px 'Roboto', 'Noto Sans Thai', sans-serif; cursor: pointer; white-space: nowrap; }
         /* MATK ("Arcane") weapon icons: purple glow and an "M" badge */
         .matk-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; }
         .matk-icon > img, .matk-icon > span:first-child { filter: drop-shadow(0 0 4px #a855f7) drop-shadow(0 0 2px #c084fc); }
@@ -2598,7 +2602,7 @@
     <script src="js/touch-lock.js?v=20261124nd"></script>
     <script src="js/combat.js?v=20261201dv"></script>
     <script src="js/crit-fx.js?v=20261124ef"></script>
-    <script src="js/landscape.js?v=20261205ol"></script>
+    <script src="js/landscape.js?v=20261205lc"></script>
     <script src="js/fit-panels.js?v=20261204fp"></script>
     <script src="js/bolt-fx.js?v=20261124ef"></script>
     <script src="js/rewarded-ad.js?v=20261126an"></script>

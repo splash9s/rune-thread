@@ -1,86 +1,55 @@
-// Phones held upright: a "Play in landscape" button (shown from the first load while the phone is in portrait).
-// Android browsers: full screen, then the screen is locked sideways. iPhone and in-app browsers (LINE etc.) do not let
-// a page turn the screen, so a short tip asks the player to turn the phone instead.
+// The game is landscape only. Phones and tablets held upright get a full-screen "turn your phone sideways" cover
+// (the game is never shown upright). On Android browsers a button goes full screen and locks the screen sideways;
+// iPhone and in-app browsers (LINE etc.) do not let a page turn the screen, so the cover only asks to turn the phone.
+// In the Android app the screen is also locked sideways by itself (twa-manifest orientation + the lock below).
 (function () {
     const isTouch = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
     const isPortrait = () => window.innerHeight > window.innerWidth;
-    let dismissed = false; // the ✕ hides the button until the page is opened again
+    const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const canLock = () => !iphone && !!(screen.orientation && screen.orientation.lock) && !!document.documentElement.requestFullscreen;
+    const thai = () => (document.documentElement.lang || navigator.language || '').toLowerCase().startsWith('th');
 
-    function box() {
-        let b = document.getElementById('landscape-btn');
-        if (!b) {
-            b = document.createElement('div');
-            b.id = 'landscape-btn';
-            b.innerHTML = '<button id="landscape-go" type="button">&#10227; Play in landscape</button>'
-                + '<button id="landscape-x" type="button" aria-label="Close">&#10005;</button>';
-            document.body.appendChild(b);
-            b.querySelector('#landscape-go').addEventListener('click', goLandscape);
-            b.querySelector('#landscape-x').addEventListener('click', () => { dismissed = true; update(); });
+    function cover() {
+        let c = document.getElementById('landscape-cover');
+        if (!c) {
+            c = document.createElement('div');
+            c.id = 'landscape-cover';
+            c.innerHTML = '<div class="lc-phone" aria-hidden="true"><span></span></div>'
+                + '<b class="lc-title"></b><p class="lc-text"></p>'
+                + '<button id="landscape-go" type="button"></button>';
+            document.body.appendChild(c);
+            c.querySelector('#landscape-go').addEventListener('click', goLandscape);
         }
-        return b;
+        const th = thai();
+        c.querySelector('.lc-title').textContent = th ? 'หมุนโทรศัพท์เป็นแนวนอน' : 'Turn your phone sideways';
+        c.querySelector('.lc-text').textContent = th
+            ? 'Rune Thread เล่นในแนวนอนเท่านั้น' + (iphone ? ' หากหน้าจอไม่หมุน ให้ปิดการล็อกการหมุนหน้าจอในศูนย์ควบคุม' : '')
+            : 'Rune Thread is played in landscape.' + (iphone ? ' If the screen does not turn, switch off Portrait Orientation Lock in Control Center.' : '');
+        const go = c.querySelector('#landscape-go');
+        go.textContent = th ? '⟳ เล่นแนวนอน' : '⟳ Play in landscape';
+        go.style.display = canLock() ? '' : 'none';
+        return c;
     }
 
     async function goLandscape() {
-        let locked = false;
         try {
             const de = document.documentElement;
             if (!document.fullscreenElement && de.requestFullscreen) await de.requestFullscreen({ navigationUI: 'hide' });
-            if (screen.orientation && screen.orientation.lock) {
-                await screen.orientation.lock('landscape');
-                locked = true;
-            }
-        } catch (e) { locked = false; }
-        if (!locked) showTip();
+            if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+        } catch (e) { /* the cover stays and asks to turn the phone */ }
         setTimeout(update, 500);
-    }
-
-    function showTip() {
-        let t = document.getElementById('landscape-tip');
-        if (!t) {
-            t = document.createElement('div');
-            t.id = 'landscape-tip';
-            document.body.appendChild(t);
-        }
-        const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
-        t.innerHTML = '<b>Turn your phone sideways</b> for the best view.'
-            + (iphone ? '<br>If it does not turn, switch off Portrait Orientation Lock in Control Center.' : '');
-        t.style.display = 'block';
-        clearTimeout(showTip.timer);
-        showTip.timer = setTimeout(() => { t.style.display = 'none'; }, 6000);
     }
 
     function update() {
         if (!document.body) return;
-        const show = !dismissed && isTouch() && isPortrait();
-        box().style.display = show ? 'flex' : 'none';
-        if (!isPortrait()) { const t = document.getElementById('landscape-tip'); if (t) t.style.display = 'none'; }
+        const show = isTouch() && isPortrait();
+        cover().style.display = show ? 'flex' : 'none';
     }
 
-    // Android app: it should open sideways by itself (twa-manifest orientation), but some phones/browsers ignore that.
-    // Lock the screen sideways right away; if the browser wants a tap first, do it on the first tap anywhere.
-    if (typeof isAndroidApp === 'function' && isAndroidApp()) {
-        const lockApp = async (withTap) => {
-            if (!screen.orientation || !screen.orientation.lock) return false;
-            try { await screen.orientation.lock('landscape'); return true; } catch (e) { }
-            if (!withTap) return false;
-            try {
-                const de = document.documentElement;
-                if (!document.fullscreenElement && de.requestFullscreen) await de.requestFullscreen({ navigationUI: 'hide' });
-                await screen.orientation.lock('landscape');
-                return true;
-            } catch (e) { return false; }
-        };
-        if (isPortrait()) lockApp(false).then(ok => {
-            if (ok) return;
-            // One try only, and only while the phone is still upright: going full screen on every tap would
-            // stop the player from opening the phone's back/home bar.
-            const onTap = () => {
-                ['pointerdown', 'touchend'].forEach(t => window.removeEventListener(t, onTap, true));
-                if (!isPortrait()) return;
-                lockApp(true).then(() => setTimeout(update, 500));
-            };
-            ['pointerdown', 'touchend'].forEach(t => window.addEventListener(t, onTap, true));
-        });
+    // Android app: it should open sideways by itself (twa-manifest orientation). If the phone is still upright,
+    // try to lock the screen sideways once (no full screen request without a tap).
+    if (typeof isAndroidApp === 'function' && isAndroidApp() && isPortrait() && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => { });
     }
 
     window.addEventListener('resize', update);
