@@ -10,11 +10,11 @@
 //  - Other sites (Supabase, Google, Turnstile, fonts), POST requests and audio range requests are not touched.
 // Bump VERSION only to throw away every saved file (e.g. after a big art change); normal updates do not need it.
 // ==========================================
-const VERSION = 'rt-sw-1';
+const VERSION = 'rt-sw-2';
 const PAGES = VERSION + '-pages';   // the game page + offline screen
 const CODE = VERSION + '-code';     // ?v= versioned js / css / data
 const MEDIA = VERSION + '-media';   // assets/ and sound/
-const OFFLINE_URL = '/offline.html';
+const OFFLINE_URL = '/offline'; // the host serves offline.html at /offline (offline.html redirects there)
 const OFFLINE_FILES = [OFFLINE_URL, '/assets/cha/page/rune_thread_logo_v3_q85.webp', '/assets/app/icon-192.png'];
 const PAGE_TIMEOUT_MS = 6000; // slower than this: use the saved game page (the fresh one is still saved for next time)
 
