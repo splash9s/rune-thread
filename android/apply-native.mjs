@@ -63,6 +63,10 @@ const appStart = manifest.indexOf("<application");
 if (appStart < 0) { console.error("No <application> in AndroidManifest.xml"); process.exit(1); }
 const appLine = manifest.lastIndexOf("\n", appStart) + 1;
 manifest = manifest.slice(0, appLine) + queries.replace(/^\n/, "") + manifest.slice(appLine);
+// 2d. The start screen (LauncherActivity, with the splash) opens sideways too. Without this it opened upright
+// and the screen turned when the game appeared (the game itself is sideways from twa-manifest orientation).
+manifest = manifest.replace(/(<activity android:name="LauncherActivity")(?![^>]*screenOrientation)/,
+  '$1\n            android:screenOrientation="sensorLandscape"');
 fs.writeFileSync(manifestPath, manifest);
 
 // 2c. LauncherActivity: always open the game in Chrome when it is installed.

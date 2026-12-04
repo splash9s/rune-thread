@@ -46,11 +46,8 @@
         cover().style.display = show ? 'flex' : 'none';
     }
 
-    // Android app: it should open sideways by itself (twa-manifest orientation). If the phone is still upright,
-    // try to lock the screen sideways once (no full screen request without a tap).
-    if (typeof isAndroidApp === 'function' && isAndroidApp() && isPortrait() && screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => { });
-    }
+    // Android app: the app itself keeps the screen sideways (twa-manifest orientation and the start screen,
+    // see android/apply-native.mjs). The page does not lock it too: a second lock made the screen turn back and forth at start.
 
     window.addEventListener('resize', update);
     window.addEventListener('orientationchange', () => setTimeout(update, 300));

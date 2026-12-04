@@ -524,7 +524,10 @@ window.addEventListener('load', () => {
 
 // Phone browsers (Chrome): go full screen on a touch, since Chrome does not do it by itself.
 // Only touches start it (desktop clicks are ignored), and only while the page is not already full screen.
+// Not in the Android app: it is already full screen, and doing it on every touch hid the phone's
+// back / home bar again as soon as the player swiped it open.
 (function () {
+    if (typeof isAndroidApp === 'function' && isAndroidApp()) return;
     const el = document.documentElement;
     const request = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!request) return; // not supported (e.g. iPhone Safari): nothing to do
