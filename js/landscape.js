@@ -70,13 +70,14 @@
                 return true;
             } catch (e) { return false; }
         };
-        lockApp(false).then(ok => {
+        if (isPortrait()) lockApp(false).then(ok => {
             if (ok) return;
+            // One try only, and only while the phone is still upright: going full screen on every tap would
+            // stop the player from opening the phone's back/home bar.
             const onTap = () => {
-                lockApp(true).then(done => {
-                    if (done) ['pointerdown', 'touchend'].forEach(t => window.removeEventListener(t, onTap, true));
-                    setTimeout(update, 500);
-                });
+                ['pointerdown', 'touchend'].forEach(t => window.removeEventListener(t, onTap, true));
+                if (!isPortrait()) return;
+                lockApp(true).then(() => setTimeout(update, 500));
             };
             ['pointerdown', 'touchend'].forEach(t => window.addEventListener(t, onTap, true));
         });
