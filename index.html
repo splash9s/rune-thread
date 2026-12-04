@@ -2617,6 +2617,15 @@
     <script src="js/tower-page.js?v=20261121bm"></script>
     <script src="js/town.js?v=20261121nb"></script>
     <script src="js/loader.js?v=20261122db"></script>
+    <script>
+        // Service worker (sw.js): pictures and code are kept on the phone for fast starts, and an offline screen
+        // replaces the browser's "no internet" page. Registered after the page has loaded so it never slows the first start.
+        if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
+            window.addEventListener('load', () => {
+                if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js').catch(() => { });
+            });
+        }
+    </script>
 
 <script>
     // Called by js/loader.js once the loading screen has finished preloading

@@ -1,4 +1,4 @@
-// Rune Thread: adds the AdMob rewarded ad screen to the Bubblewrap Android project.
+// Rune Thread: adds the AdMob rewarded ad screen to the Bubblewrap Android project, and makes the app open in Chrome.
 // Run after `bubblewrap init` and again after every `bubblewrap update` (which rewrites the manifest and build.gradle):
 //   node android/apply-native.mjs [project folder, default android/twa]
 // Reads the package name from twa-manifest.json and the AdMob IDs from android/ads-config.json. Safe to run twice.
@@ -11,6 +11,7 @@ const dir = path.resolve(process.argv[2] || path.join(here, "twa"));
 const read = (p) => fs.readFileSync(p, "utf8");
 const must = (p) => { if (!fs.existsSync(p)) { console.error(`Not found: ${p}\nRun bubblewrap init in ${dir} first.`); process.exit(1); } return p; };
 
+const CHROME_PACKAGES = ["com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary"];
 const twa = JSON.parse(read(must(path.join(dir, "twa-manifest.json"))));
 const pkg = twa.packageId;
 const cfg = JSON.parse(read(path.join(here, "ads-config.json")));
@@ -48,7 +49,47 @@ const end = manifest.lastIndexOf("</application>");
 if (end < 0) { console.error("No </application> in AndroidManifest.xml"); process.exit(1); }
 const lineStart = manifest.lastIndexOf("\n", end) + 1; // insert above the </application> line
 manifest = manifest.slice(0, lineStart) + block.replace(/^\n/, "") + manifest.slice(lineStart);
+
+// 2b. Let the app see which Chrome versions are installed (Android 11+ hides other apps unless listed here)
+manifest = manifest.replace(/\s*<!-- rune-thread-chrome -->[\s\S]*?<!-- \/rune-thread-chrome -->/, "");
+const queries = `
+    <!-- rune-thread-chrome -->
+    <queries>
+${CHROME_PACKAGES.map((p) => `        <package android:name="${p}" />`).join("\n")}
+    </queries>
+    <!-- /rune-thread-chrome -->
+`;
+const appStart = manifest.indexOf("<application");
+if (appStart < 0) { console.error("No <application> in AndroidManifest.xml"); process.exit(1); }
+const appLine = manifest.lastIndexOf("\n", appStart) + 1;
+manifest = manifest.slice(0, appLine) + queries.replace(/^\n/, "") + manifest.slice(appLine);
 fs.writeFileSync(manifestPath, manifest);
+
+// 2c. LauncherActivity: always open the game in Chrome when it is installed.
+// Other browsers (e.g. Samsung Internet) may ignore the landscape + fullscreen settings, and Play Billing needs Chrome.
+const launcherPath = must(path.join(javaDir, "LauncherActivity.java"));
+let launcher = read(launcherPath).replace(/\s*\/\/ rune-thread-chrome[\s\S]*?\/\/ \/rune-thread-chrome\n/, "\n");
+const override = `
+    // rune-thread-chrome (added by android/apply-native.mjs)
+    private static final String[] CHROME_PACKAGES = { ${CHROME_PACKAGES.map((p) => `"${p}"`).join(", ")} };
+
+    @Override
+    protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() {
+        android.content.pm.PackageManager pm = getPackageManager();
+        for (String p : CHROME_PACKAGES) {
+            try {
+                android.content.pm.ApplicationInfo ai = pm.getApplicationInfo(p, 0);
+                if (ai.enabled) return new com.google.androidbrowserhelper.trusted.TwaLauncher(this, p);
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) { /* not installed */ }
+        }
+        return super.createTwaLauncher(); // no Chrome: the phone's default browser
+    }
+    // /rune-thread-chrome
+`;
+const classOpen = launcher.indexOf("{", launcher.indexOf("class LauncherActivity"));
+if (classOpen < 0) { console.error("No LauncherActivity class in " + launcherPath); process.exit(1); }
+launcher = launcher.slice(0, classOpen + 1) + override + launcher.slice(classOpen + 1);
+fs.writeFileSync(launcherPath, launcher);
 
 // 3. app/build.gradle: the AdMob and consent libraries (AdMob needs minSdk 23 or higher)
 const gradlePath = must(path.join(dir, "app", "build.gradle"));
@@ -61,4 +102,4 @@ if (!gradle.includes("play-services-ads")) {
 gradle = gradle.replace(/minSdkVersion\s+(\d+)/, (m, v) => (Number(v) < 23 ? "minSdkVersion 23" : m));
 fs.writeFileSync(gradlePath, gradle);
 
-console.log(`Ad screen added to ${dir} for ${pkg}.`);
+console.log(`Ad screen and Chrome launcher added to ${dir} for ${pkg}.`);
