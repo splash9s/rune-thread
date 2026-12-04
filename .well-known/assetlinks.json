@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.runethread.game",
       "sha256_cert_fingerprints": [
+        "E3:0D:A6:7F:84:C2:8C:22:12:E1:2A:82:B7:18:32:E3:F2:29:1C:1D:D0:03:0C:59:82:34:F7:28:74:C7:86:B1",
         "B9:57:41:92:A9:FE:6B:9C:C3:F5:FE:3F:22:CD:0C:F2:37:F0:D5:B0:15:F4:A0:7C:08:10:95:5B:73:FC:84:E9",
         "E8:39:BF:55:18:82:C2:05:20:70:3E:04:A3:3C:B0:39:35:36:5F:CC:C6:C7:03:24:8D:47:D2:CC:A6:B0:08:75",
         "7C:AF:88:5C:97:DE:B0:C0:51:A7:B6:5D:00:AB:53:EF:75:D3:23:86:6B:1D:D0:23:08:93:14:25:FD:5A:C1:56"
