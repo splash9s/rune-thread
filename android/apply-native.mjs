@@ -1,18 +1,25 @@
 // Rune Thread: adds the AdMob rewarded ad screen to the Bubblewrap Android project, and makes the app open in Chrome.
 // Run after `bubblewrap init` and again after every `bubblewrap update` (which rewrites the manifest and build.gradle):
-//   node android/apply-native.mjs [project folder, default android/twa]
+//   node android/apply-native.mjs [--bump] [project folder, default android/twa]
+// --bump: raise the version (code and name) by 1 for a new Play upload. It also tells Bubblewrap the manifest is
+// already applied, so `bubblewrap build` does not regenerate the project (which would remove everything added here).
+// Never answer Yes to "There are changes in twa-manifest.json. Would you like to apply them?" without running this again.
 // Reads the package name from twa-manifest.json and the AdMob IDs from android/ads-config.json. Safe to run twice.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dir = path.resolve(process.argv[2] || path.join(here, "twa"));
+const args = process.argv.slice(2);
+const bump = args.includes("--bump");
+const dir = path.resolve(args.find((a) => !a.startsWith("--")) || path.join(here, "twa"));
 const read = (p) => fs.readFileSync(p, "utf8");
 const must = (p) => { if (!fs.existsSync(p)) { console.error(`Not found: ${p}\nRun bubblewrap init in ${dir} first.`); process.exit(1); } return p; };
 
 const CHROME_PACKAGES = ["com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary"];
-const twa = JSON.parse(read(must(path.join(dir, "twa-manifest.json"))));
+const twaPath = must(path.join(dir, "twa-manifest.json"));
+const twa = JSON.parse(read(twaPath));
 const pkg = twa.packageId;
 const cfg = JSON.parse(read(path.join(here, "ads-config.json")));
 if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i.test(pkg || "")) { console.error(`Bad packageId in twa-manifest.json: ${pkg}`); process.exit(1); }
@@ -54,6 +61,7 @@ manifest = manifest.slice(0, lineStart) + block.replace(/^\n/, "") + manifest.sl
 manifest = manifest.replace(/\s*<!-- rune-thread-chrome -->[\s\S]*?<!-- \/rune-thread-chrome -->/, "");
 const queries = `
     <!-- rune-thread-chrome -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <queries>
 ${CHROME_PACKAGES.map((p) => `        <package android:name="${p}" />`).join("\n")}
     </queries>
@@ -106,4 +114,19 @@ if (!gradle.includes("play-services-ads")) {
 gradle = gradle.replace(/minSdkVersion\s+(\d+)/, (m, v) => (Number(v) < 23 ? "minSdkVersion 23" : m));
 fs.writeFileSync(gradlePath, gradle);
 
-console.log(`Ad screen and Chrome launcher added to ${dir} for ${pkg}.`);
+// 4. --bump: new version for Play, in twa-manifest.json and build.gradle, and the checksum Bubblewrap compares
+// (so `bubblewrap build` builds this project as it is instead of regenerating it)
+if (bump) {
+  const v = (Number(twa.appVersionCode) || 1) + 1;
+  let t = read(twaPath)
+    .replace(/("appVersionCode"\s*:\s*)\d+/, (m, a) => a + v)
+    .replace(/("appVersionName"\s*:\s*)"[^"]*"/, (m, a) => `${a}"${v}"`)
+    .replace(/("appVersion"\s*:\s*)"[^"]*"/, (m, a) => `${a}"${v}"`);
+  fs.writeFileSync(twaPath, t);
+  gradle = read(gradlePath).replace(/versionCode\s+\d+/, `versionCode ${v}`).replace(/versionName\s+"[^"]*"/, `versionName "${v}"`);
+  fs.writeFileSync(gradlePath, gradle);
+  console.log(`Version is now ${v}.`);
+}
+fs.writeFileSync(path.join(dir, "manifest-checksum.txt"), crypto.createHash("sha1").update(fs.readFileSync(twaPath)).digest("hex"));
+
+console.log(`Ad screen, ad ID permission, Chrome launcher and sideways start screen added to ${dir} for ${pkg}.`);
