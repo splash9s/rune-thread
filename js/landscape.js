@@ -56,6 +56,32 @@
         if (!isPortrait()) { const t = document.getElementById('landscape-tip'); if (t) t.style.display = 'none'; }
     }
 
+    // Android app: it should open sideways by itself (twa-manifest orientation), but some phones/browsers ignore that.
+    // Lock the screen sideways right away; if the browser wants a tap first, do it on the first tap anywhere.
+    if (typeof isAndroidApp === 'function' && isAndroidApp()) {
+        const lockApp = async (withTap) => {
+            if (!screen.orientation || !screen.orientation.lock) return false;
+            try { await screen.orientation.lock('landscape'); return true; } catch (e) { }
+            if (!withTap) return false;
+            try {
+                const de = document.documentElement;
+                if (!document.fullscreenElement && de.requestFullscreen) await de.requestFullscreen({ navigationUI: 'hide' });
+                await screen.orientation.lock('landscape');
+                return true;
+            } catch (e) { return false; }
+        };
+        lockApp(false).then(ok => {
+            if (ok) return;
+            const onTap = () => {
+                lockApp(true).then(done => {
+                    if (done) ['pointerdown', 'touchend'].forEach(t => window.removeEventListener(t, onTap, true));
+                    setTimeout(update, 500);
+                });
+            };
+            ['pointerdown', 'touchend'].forEach(t => window.addEventListener(t, onTap, true));
+        });
+    }
+
     window.addEventListener('resize', update);
     window.addEventListener('orientationchange', () => setTimeout(update, 300));
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update);
