@@ -15,11 +15,16 @@
     function fitStage(st) {
         const inn = st.querySelector('.ts-inner');
         const W = Number(st.dataset.w) || 1920, H = Number(st.dataset.h) || 1080;
-        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        // The larger of the two widths: in the Android app the page also uses the camera notch side,
+        // and innerWidth can still report the narrower width from before (battle then left a dark strip on the right)
+        const de = document.documentElement;
+        const vw = Math.max(window.innerWidth, de.clientWidth || 0);
+        const vh = Math.max(window.innerHeight, de.clientHeight || 0);
+        const s = Math.min(vw / W, vh / H);
         if (!inn || !s) return;
         inn.style.transform = `scale(${s})`;
         // data-fill stages stretch to the full window width (the extra width is added on the right)
-        const DW = st.dataset.fill ? Math.max(W, window.innerWidth / s) : W;
+        const DW = st.dataset.fill ? Math.max(W, vw / s) : W;
         inn.style.width = DW + 'px';
         st.dataset.dw = DW;
         st.style.width = (DW * s) + 'px';
@@ -42,6 +47,10 @@
         document.querySelectorAll('.town-stage').forEach(fitStage);
     }
     window.addEventListener('resize', fitTown);
+    window.addEventListener('orientationchange', () => setTimeout(fitTown, 300));
+    if (window.visualViewport) visualViewport.addEventListener('resize', fitTown);
+    // the app's screen size can settle after start (full screen, notch side) without a resize event
+    window.addEventListener('load', () => { setTimeout(fitTown, 300); setTimeout(fitTown, 1500); });
     fitTown();
 
     // Button actions. Mail opens the Quests & Mail screen. Setting opens the Setting page.
