@@ -120,6 +120,9 @@ function staminaRefillAd() {
     }, () => {
         staminaAdTimer = null;
         staminaAddRefill();
+    }, () => {
+        staminaAdTimer = null; // no ad (Android app): the button can be tapped again
+        if (document.getElementById('stamina-modal')) staminaRender();
     });
 }
 

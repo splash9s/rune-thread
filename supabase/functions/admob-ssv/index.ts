@@ -6,7 +6,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const KEYS_URL = "https://www.gstatic.com/admob/reward/verifier-keys.json";
-const SLOTS = new Set(["rune-refresh", "stamina-refill", "free-diamond"]);
+const SLOTS = new Set(["rune-refresh", "stamina-refill", "free-diamond", "quest-reroll"]); // the slots in js/rewarded-ad.js callers
 const enc = new TextEncoder();
 
 function fromB64(s: string): Uint8Array {

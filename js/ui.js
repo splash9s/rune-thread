@@ -2541,7 +2541,7 @@ function freeDiamondCardHTML() {
     const cursor = claimed ? '' : 'cursor:pointer; ';
     return `<div id="free-diamond-card" class="vip-pack"${click} style="${cursor}position:relative; margin-right:12px;"><img src="assets/diamond/free/free_diamond_ad_q85.webp" alt="Free 10 Diamond - Watch Ad" style="height:540px; width:auto; display:block; border-radius:14px;">${overlay}${alert}</div>`;
 }
-// Watch an ad for the free 20 diamonds: placeholder 5 second countdown on the card, then the claim (no real ad SDK yet)
+// Watch a rewarded ad (js/rewarded-ad.js) for the free diamonds, then the claim
 const DIAMOND_AD_SECONDS = 5;
 let diamondAdTimer = null;
 function watchDiamondAd() {
@@ -2560,6 +2560,10 @@ function watchDiamondAd() {
     }, () => {
         diamondAdTimer = null;
         claimDailyFree('diamond'); // grants the 10 diamonds and re-renders the card as Claimed
+    }, () => {
+        diamondAdTimer = null; // no ad (Android app): the card can be tapped again
+        const o = document.getElementById('free-diamond-ad-timer');
+        if (o) o.remove();
     });
 }
 function dailyFreeCardHTML(key) {
@@ -6579,22 +6583,17 @@ function renderQuestsView() {
         `;
     });
 }
-// Refresh a daily quest after watching an ad (placeholder: 5 second countdown on its button). The new quest is a different type not already on the list, at a new tier.
+// Refresh a daily quest after watching a rewarded ad (js/rewarded-ad.js). The new quest is a different type not already on the list, at a new tier.
 const QUEST_AD_SECONDS = 5;
 let questAdTimer = null;
 function rerollDailyQuest(index) {
     const q = player.dailyQuests && player.dailyQuests[index];
     if (!q || q.completed || questAdTimer) return;
-    let left = QUEST_AD_SECONDS;
-    const showTimer = () => {
+    // Rewarded ad (a real AdMob ad in the Android app, a countdown on the website), then a new quest
+    questAdTimer = playRewardedAd('quest-reroll', QUEST_AD_SECONDS, (left) => {
         const btn = document.getElementById('quest-reroll-' + index);
         if (btn) { btn.disabled = true; btn.style.background = '#e9d6a6'; btn.style.color = '#3b2a14'; btn.textContent = `Watching ad… ${left}s`; }
-    };
-    showTimer();
-    questAdTimer = setInterval(() => {
-        left--;
-        if (left > 0) { showTimer(); return; }
-        clearInterval(questAdTimer);
+    }, () => {
         questAdTimer = null;
         const cur = player.dailyQuests[index];
         if (cur && !cur.completed) {
@@ -6604,7 +6603,10 @@ function rerollDailyQuest(index) {
         }
         saveGame();
         renderQuestsView();
-    }, 1000);
+    }, () => {
+        questAdTimer = null; // no ad (Android app): the button can be tapped again
+        renderQuestsView();
+    });
 }
 
 // ---------- INVENTORY FILTER + ELEMENT STATS ----------

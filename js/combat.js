@@ -583,7 +583,7 @@ function refreshRuneChoices() {
     showRuneChoices(false);
 }
 
-// Placeholder rewarded ad: counts down 5 seconds on the button, then refreshes the offer for free
+// Rewarded ad (js/rewarded-ad.js), then the offer is refreshed for free
 const RUNE_AD_SECONDS = 5;
 function watchRuneRefreshAd() {
     const setBtn = (text) => {
@@ -600,6 +600,11 @@ function watchRuneRefreshAd() {
         updateUI();
         saveGame();
         showRuneChoices(false);
+    }, () => {
+        // No ad (Android app): the button can be tapped again
+        runeAdTimer = null;
+        const btn = document.getElementById('rune-refresh-btn');
+        if (btn) { btn.disabled = false; btn.textContent = '▶ Watch ad to refresh'; }
     });
 }
 

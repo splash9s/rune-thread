@@ -1,16 +1,18 @@
 // ==========================================
 // REWARDED AD (watch an ad for a reward)
-// Used by: the rune refresh (combat), the stamina refill (stamina.js) and the Free 10 Diamond card (ui.js).
-// playRewardedAd(slot, seconds, onTick, onDone) plays the ad, then gives the reward.
+// Used by: the rune refresh (combat), the stamina refill (stamina.js), the Free 10 Diamond card and the daily quest refresh (ui.js).
+// Each slot must also be listed in SLOTS in supabase/functions/admob-ssv/index.ts.
+// playRewardedAd(slot, seconds, onTick, onDone, onFail) plays the ad, then gives the reward.
 //   onTick(left, stop) runs at once and then once per second while the ad plays (left = seconds still to watch).
 //   stop() ends the ad early with no reward (for example when the window was closed); onDone is not called then.
 //   onDone() gives the reward.
+//   onFail() (optional): the ad did not play or was not finished (Android app), so the button can be used again.
 // Returns stop, so a caller can tell an ad is playing (truthy) and end it. Returns null when no ad could start.
 // Android app: a real AdMob rewarded ad (playAndroidRewardedAd below).
 // Website: placeholder, there is no web ad network yet, so this is only the countdown.
 // ==========================================
-function playRewardedAd(slot, seconds, onTick, onDone) {
-    if (typeof isAndroidApp === 'function' && isAndroidApp()) return playAndroidRewardedAd(slot, seconds, onTick, onDone);
+function playRewardedAd(slot, seconds, onTick, onDone, onFail) {
+    if (typeof isAndroidApp === 'function' && isAndroidApp()) return playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail);
     let left = seconds;
     let timer = null;
     let stopped = false;
@@ -34,7 +36,8 @@ function playRewardedAd(slot, seconds, onTick, onDone) {
 const ANDROID_AD_OPEN_MS = 15000;  // the ad screen must open within this time
 const ANDROID_AD_CLAIM_MS = 15000; // after the player returns, how long to wait for AdMob's server call
 function androidAdFail(text) { if (typeof floatFailAt === 'function') floatFailAt(text); }
-function playAndroidRewardedAd(slot, seconds, onTick, onDone) {
+function playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail) {
+    const failed = (text) => { androidAdFail(text); if (typeof onFail === 'function') onFail(); };
     const uid = typeof cloudUserId !== 'undefined' ? cloudUserId : null;
     if (!uid || typeof cloudClient === 'undefined' || !cloudClient) { androidAdFail('Sign in to watch ads'); return null; }
     const nonce = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -68,10 +71,10 @@ function playAndroidRewardedAd(slot, seconds, onTick, onDone) {
         if (stopped) return;
         if (returnedAt) {
             tryClaim();
-            if (Date.now() - returnedAt > ANDROID_AD_CLAIM_MS) { stop(); androidAdFail('No reward: the ad was not finished'); }
+            if (Date.now() - returnedAt > ANDROID_AD_CLAIM_MS) { stop(); failed('No reward: the ad was not finished'); }
         } else if (!hidden && Date.now() - startedAt > ANDROID_AD_OPEN_MS) {
             stop();
-            androidAdFail('The ad could not open');
+            failed('The ad could not open');
         }
     }, 1000);
     // Must run inside the player's tap, so it stays synchronous
