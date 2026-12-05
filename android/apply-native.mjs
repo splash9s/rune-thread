@@ -96,6 +96,13 @@ const override = `
         }
         return super.createTwaLauncher(); // no Chrome: the phone's default browser
     }
+
+    // Full screen that also uses the camera notch side of the screen (Bubblewrap's "fullscreen" leaves a dark strip there)
+    @Override
+    protected androidx.browser.trusted.TrustedWebActivityDisplayMode getDisplayMode() {
+        return new androidx.browser.trusted.TrustedWebActivityDisplayMode.ImmersiveMode(false,
+                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES);
+    }
     // /rune-thread-chrome
 `;
 const classOpen = launcher.indexOf("{", launcher.indexOf("class LauncherActivity"));

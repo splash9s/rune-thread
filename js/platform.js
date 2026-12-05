@@ -18,3 +18,9 @@ const IS_ANDROID_APP = (function () {
 function isAndroidApp() { return IS_ANDROID_APP; }
 // CSS hook for app-only layout rules (e.g. the first-play screens in index.html)
 if (IS_ANDROID_APP) document.documentElement.classList.add('android-app');
+// App: draw under the camera notch too (the app itself allows it, see android/apply-native.mjs).
+// The town art is centered, so nothing important sits under the notch.
+if (IS_ANDROID_APP) {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+}
