@@ -15,11 +15,14 @@
     function fitStage(st) {
         const inn = st.querySelector('.ts-inner');
         const W = Number(st.dataset.w) || 1920, H = Number(st.dataset.h) || 1080;
-        // The larger of the two widths: in the Android app the page also uses the camera notch side,
-        // and innerWidth can still report the narrower width from before (battle then left a dark strip on the right)
+        // Size of the screen the stage sits in: the full-screen view around it when it is showing. In the Android app
+        // (which also uses the camera notch side) the window sizes can be smaller than that view, which left the
+        // battle a dark strip on the right. Hidden views fall back to the window size.
         const de = document.documentElement;
-        const vw = Math.max(window.innerWidth, de.clientWidth || 0);
-        const vh = Math.max(window.innerHeight, de.clientHeight || 0);
+        const host = st.parentElement;
+        const hr = host && host.offsetWidth ? host.getBoundingClientRect() : null;
+        const vw = hr && hr.width > 0 ? hr.width : Math.max(window.innerWidth, de.clientWidth || 0);
+        const vh = hr && hr.height > 0 ? hr.height : Math.max(window.innerHeight, de.clientHeight || 0);
         const s = Math.min(vw / W, vh / H);
         if (!inn || !s) return;
         inn.style.transform = `scale(${s})`;
@@ -51,6 +54,13 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', fitTown);
     // the app's screen size can settle after start (full screen, notch side) without a resize event
     window.addEventListener('load', () => { setTimeout(fitTown, 300); setTimeout(fitTown, 1500); });
+    // re-fit a screen when it opens (a view shows when its "hidden" class goes)
+    if (window.MutationObserver) {
+        const mo = new MutationObserver((list) => {
+            if (list.some(m => !m.target.classList.contains('hidden') && m.target.querySelector('.town-stage'))) fitTown();
+        });
+        document.querySelectorAll('.town-stage').forEach(st => { if (st.parentElement) mo.observe(st.parentElement, { attributes: true, attributeFilter: ['class'] }); });
+    }
     fitTown();
 
     // Button actions. Mail opens the Quests & Mail screen. Setting opens the Setting page.
