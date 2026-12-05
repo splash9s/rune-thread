@@ -24,3 +24,8 @@ if (IS_ANDROID_APP) {
     const vp = document.querySelector('meta[name="viewport"]');
     if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
 }
+// App: the status bar area (Chrome keeps it even in full screen) matches the dark space around the game art
+if (IS_ANDROID_APP) {
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.content = '#050a14';
+}
