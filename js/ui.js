@@ -8203,7 +8203,7 @@ function strawHitDamage() {
 // Floating damage number over the straw man on the main page (white normal, orange critical, as in combat)
 function showStrawDamage(text, crit) {
     const dummy = document.getElementById('town-dummy');
-    const stage = document.querySelector('#view-town .ts-inner');
+    const stage = document.getElementById('town-scene');
     if (!dummy || !stage) return;
     const ib = stage.getBoundingClientRect(), b = dummy.getBoundingClientRect();
     const sc = (ib.width / stage.offsetWidth) || 1;
@@ -8218,7 +8218,7 @@ function showStrawDamage(text, crit) {
 // The combat slash over the straw man: the normal slash, or the crit slash for a critical hit
 function playStrawSlash(crit) {
     const dummy = document.getElementById('town-dummy');
-    const stage = document.querySelector('#view-town .ts-inner');
+    const stage = document.getElementById('town-scene');
     if (!dummy || !stage) return;
     const cfg = crit
         ? { frames: CRIT_SLASH_FRAMES, ms: CRIT_SLASH_FRAME_MS, scale: 0.35 }

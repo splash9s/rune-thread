@@ -62,7 +62,7 @@ const BOLT_CAST_GAP_MS = 4 * 120 + 300;
 // place: which page the bolts play on: the combat stage (default) or the main page (the straw man)
 const BOLT_FX_PLACES = {
     combat: { view: 'view-combat', inner: '#combat-stage .ts-inner' },
-    town: { view: 'view-town', inner: '#view-town .ts-inner' }
+    town: { view: 'view-town', inner: '#town-scene' } // the zoomed town scene, so effects match the straw man's size
 };
 function playBoltFx(element, selector, count, delayMs = 0, damages = [], place = 'combat') {
     if (typeof juiceAllFx === 'function' && !juiceAllFx()) return;

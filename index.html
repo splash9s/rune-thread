@@ -329,8 +329,16 @@
         /* Town is a full-window screen; the art is centered and scaled to fit. */
         #view-town:not(.hidden) { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #050a14; overflow: hidden; }
         #view-town .town-stage { flex: none; }
+        /* Town scene: the 2560x1080 art is centred on the 1920 stage (from -320 to 2240). The sprites inside keep the
+           old 1920x1080 art's layout; the new art is that art zoomed by 4/3, so the scene is zoomed the same way:
+           old point (x, y) shows at (4/3 x - 316, 4/3 y - 238). The art inside is placed back in old units. */
+        #town-scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: translate(-316px, -238px) scale(1.333333); transform-origin: 0 0; z-index: 0; }
+        #town-scene .ts-bg, #town-scene .ts-fg { left: -3px; top: 178.5px; width: 1920px; height: 810px; object-fit: fill; }
+        /* Wide screens (data-fill): the buttons move out to the screen edges, as in battle */
+        #town-stage .cs-left { margin-left: calc(-1 * var(--cx, 0px)); }
+        #town-stage .cs-right { margin-left: var(--cx, 0px); }
         /* Android app: phones are wider than the 16:9 town art; the side space shows the town art blurred and dimmed */
-        html.android-app #view-town:not(.hidden)::before { content: ''; position: absolute; inset: -40px; background: url(assets/page01/mainbg03_q85.webp) center / cover no-repeat; filter: blur(16px) brightness(.45); pointer-events: none; }
+        html.android-app #view-town:not(.hidden)::before { content: ''; position: absolute; inset: -40px; background: url(assets/page01/mainbg04_q85.webp) center / cover no-repeat; filter: blur(16px) brightness(.45); pointer-events: none; }
         html.android-app #view-town .town-stage { z-index: 1; }
         /* Every other art page in the app: the space beside the 16:9 art shows that page's own background, blurred
            (--side-bg is set by fitStage in js/town.js). Floating pages (over the main page) and the battle are left out. */
@@ -1564,19 +1572,37 @@
 
         <!-- VIEW: TOWN -->
         <div id="view-town" class="flex flex-col flex-1">
-            <div id="town-stage" class="town-stage">
+            <div id="town-stage" class="town-stage" data-w="1920" data-h="1080" data-fill="1">
                 <div class="ts-inner">
-                    <img class="ts-bg" src="assets/page01/mainbg03_q85.webp" alt="" onerror="townSwap(this,'mainbg03.png')">
+                    <!-- The town scene: 2560x1080 art (wide phones see all of it, 16:9 screens the middle) with the people and
+                         animals on it. Its sprites keep the 1920x1080 layout of the old art; #town-scene zooms the whole
+                         scene by 4/3 to match the new art (CSS). The buttons stay outside it, at the screen edges. -->
+                    <div id="town-scene">
+                    <img class="ts-bg" src="assets/page01/mainbg04_q85.webp" alt="" onerror="townSwap(this,'mainbg04.png')">
                     <img id="town-cart-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp">
                     <img id="town-cartman" alt="" aria-hidden="true" src="assets/page01/cart/c1_q85.webp">
                     <img id="town-cat-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp">
                     <img id="town-cat" alt="" aria-hidden="true" src="assets/page01/cat/c1_q85.webp" onclick="catClick()">
                     <img id="town-cat-lick" alt="" aria-hidden="true" src="assets/page01/cat/lick1_q85.webp" onclick="catClick()">
-                    <img class="ts-fg" src="assets/page01/mainfg02_v2_q85.webp" alt="" aria-hidden="true">
+                    <img class="ts-fg" src="assets/page01/mainfg03_q85.webp" alt="" aria-hidden="true">
                     <div id="town-sparkles" aria-hidden="true" style="position:absolute; left:0; top:0; width:1920px; height:1080px; z-index:0; pointer-events:none; overflow:hidden;"></div>
+                    <img id="town-shadow" alt="" src="assets/cha/shadowclean_q85.webp">
+                    <img id="town-dummy" alt="" src="assets/page01/straw/s1_q85.webp" title="Attack" onclick="strawAttack()">
+                    <img id="town-pet-house" alt="" aria-hidden="true" src="assets/town/pethouse_q85.webp" style="position:absolute; left:0; top:0; width:156px; height:auto; display:none; max-width:none; max-height:none; image-rendering:auto; pointer-events:auto; cursor:pointer; z-index:1;" onclick="openTentPage()" title="Tent">
+                    <img id="town-pet" alt="" src="assets/combat/ocat/ocat1_q85.webp"style="position:absolute; left:0; top:0; width:100px; height:90px; display:none; max-width:none; max-height:none; image-rendering:pixelated; pointer-events:none; z-index:2;">
+                    <img id="town-smith-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp">
+                    <img id="town-smith" alt="" src="assets/page01/smith/k1_q85.webp" onclick="playSmithSwing()">
+                    <img id="shop-keeper-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp" style="position:absolute; left:1436px; top:790px; width:102px; height:41px; object-fit:contain; pointer-events:none; z-index:0; opacity:0.4;">
+                    <div id="shop-keeper" onclick="playShopKeeper()" style="position:absolute; left:1422px; top:609px; width:130px; height:205px; z-index:1; pointer-events:auto; cursor:pointer;"><img id="shop-keeper-img" alt="" src="assets/cha/page/shopkeeper/shop_base_q85.webp" style="width:100%; height:100%; display:block; image-rendering:auto;"></div>
+                    <img id="shop-cat-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp" style="position:absolute; left:1617px; top:790px; width:102px; height:41px; object-fit:contain; pointer-events:none; z-index:0; opacity:0.4;">
+                    <img id="shop-cat" alt="Black cat" src="assets/cha/page/blackcat/cat_3_q85.webp" onclick="blackCatClick()" title="Black cat" style="position:absolute; left:1540px; top:713px; width:139px; height:96px; z-index:1; cursor:pointer; image-rendering:auto;">
+                    <div id="town-hero-wrap" onclick="switchView('character')" title="Character">
+                        <img id="town-hero" class="player-idle" alt="" src="">
+                    </div>
+                    </div>
                     <!-- (the foreground sits above the background and below the hero and buttons; it never takes clicks) -->
 
-                    <div class="ui town-panel" style="left:24px; top:13px; width:824px; height:315px; cursor:default;">
+                    <div class="ui town-panel cs-left" style="left:24px; top:13px; width:824px; height:315px; cursor:default;">
                         <div class="town-info">
                             <div class="relative flex-none">
                                 <div id="header-avatar-container" class="town-avatar" onclick="openAvatarPicker()" title="Choose avatar"><img src="assets/avatars/slime_q85.webp" alt="" /></div>
@@ -1599,60 +1625,47 @@
                             </div>
                         </div>
                     </div>
-            <div class="ui" data-action="friend" style="left:1021px; top:13px; width:206px; height:209px;">
+            <div class="ui cs-right" data-action="friend" style="left:1021px; top:13px; width:206px; height:209px;">
                 <img src="assets/page01/friendbutton_q85.webp" alt="" onerror="townSwap(this,'friendbutton.png')">
                 <img id="alert-friend" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-5px; top:-5px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="events" style="left:1247px; top:13px; width:206px; height:209px;">
+            <div class="ui cs-right" data-action="events" style="left:1247px; top:13px; width:206px; height:209px;">
                 <img src="assets/page01/eventsbutton_q85.webp" alt="" onerror="townSwap(this,'eventsbutton.png')">
                 <img id="alert-events" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-5px; top:-5px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="mail" style="left:1473px; top:13px; width:206px; height:209px;">
+            <div class="ui cs-right" data-action="mail" style="left:1473px; top:13px; width:206px; height:209px;">
                 <img src="assets/page01/mailbutton_q85.webp" alt="" onerror="townSwap(this,'mailbutton.png')">
                 <img id="alert-mail" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-5px; top:-5px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="setting" style="left:1699px; top:13px; width:206px; height:209px;">
+            <div class="ui cs-right" data-action="setting" style="left:1699px; top:13px; width:206px; height:209px;">
                 <img src="assets/page01/setting_q85.webp" alt="" onerror="townSwap(this,'setting.png')">
             </div>
-            <div class="ui" data-action="tower" title="Warded Tower" style="left:1754px; top:410px; width:150px; height:152px;">
+            <div class="ui cs-right" data-action="tower" title="Warded Tower" style="left:1754px; top:410px; width:150px; height:152px;">
                 <img src="assets/page01/tower_q85.webp" alt="Warded Tower" style="width:100%; height:100%; object-fit:contain; display:block; position:relative; z-index:1;">
             </div>
-            <div id="beginner-quest" class="bq-panel" style="left:1515px; top:236px; width:390px; height:auto;"></div>
-            <div id="beginner-detail" data-drag-panel class="bq-panel bq-detail" style="left:1085px; top:236px; width:390px; height:auto; display:none;"></div>
-            <div class="ui" data-action="character" style="left:13px; top:858px; width:206px; height:209px;">
+            <div id="beginner-quest" class="bq-panel cs-right" style="left:1515px; top:236px; width:390px; height:auto;"></div>
+            <div id="beginner-detail" data-drag-panel class="bq-panel bq-detail cs-right" style="left:1085px; top:236px; width:390px; height:auto; display:none;"></div>
+            <div class="ui cs-left" data-action="character" style="left:13px; top:858px; width:206px; height:209px;">
                 <img src="assets/page01/characterbutton_q85.webp" alt="" onerror="townSwap(this,'characterbutton.png')">
                 <img id="alert-char" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-5px; top:-5px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="market" style="left:691px; top:858px; width:206px; height:209px;">
+            <div class="ui cs-left" data-action="market" style="left:691px; top:858px; width:206px; height:209px;">
                 <img src="assets/page01/market_q85.webp" alt="" onerror="townSwap(this,'market')">
             </div>
-            <div class="ui" data-action="shop" style="left:239px; top:858px; width:206px; height:209px;">
+            <div class="ui cs-left" data-action="shop" style="left:239px; top:858px; width:206px; height:209px;">
                 <img src="assets/page01/shoppagebutton_q85.webp" alt="" onerror="townSwap(this,'shoppagebutton.png')">
                 <img id="alert-shop" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-5px; top:-5px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="blacksmith" style="left:465px; top:858px; width:206px; height:209px;">
+            <div class="ui cs-left" data-action="blacksmith" style="left:465px; top:858px; width:206px; height:209px;">
                 <img src="assets/page01/articanbutton_q85.webp" alt="" onerror="townSwap(this,'articanbutton.png')">
             </div>
-            <div class="ui" data-action="vip" data-press="none" style="left:24px; top:347px; width:209px;">
+            <div class="ui cs-left" data-action="vip" data-press="none" style="left:24px; top:347px; width:209px;">
                 <img id="vip-btn-img" src="assets/diamond/vip/vip_btn_1_q85.webp" alt="VIP Shop" style="width:100%; height:auto; display:block;">
                 <img id="alert-vip-main" src="assets/page01/alert_q85.webp" alt="" style="display:none; position:absolute; right:-6px; top:-6px; width:38px; height:38px; z-index:10; pointer-events:none;">
             </div>
-            <div class="ui" data-action="expedition" style="left:1565px; top:934px; width:300px; height:96px;">
+            <div class="ui cs-right" data-action="expedition" style="left:1565px; top:934px; width:300px; height:96px;">
                 <img class="exp-glow" src="assets/page01/expedition_v3_q85.webp" alt="Expedition">
             </div>
-                    <img id="town-shadow" alt="" src="assets/cha/shadowclean_q85.webp">
-                    <img id="town-dummy" alt="" src="assets/page01/straw/s1_q85.webp" title="Attack" onclick="strawAttack()">
-                    <img id="town-pet-house" alt="" aria-hidden="true" src="assets/town/pethouse_q85.webp" style="position:absolute; left:0; top:0; width:156px; height:auto; display:none; max-width:none; max-height:none; image-rendering:auto; pointer-events:auto; cursor:pointer; z-index:1;" onclick="openTentPage()" title="Tent">
-                    <img id="town-pet" alt="" src="assets/combat/ocat/ocat1_q85.webp"style="position:absolute; left:0; top:0; width:100px; height:90px; display:none; max-width:none; max-height:none; image-rendering:pixelated; pointer-events:none; z-index:2;">
-                    <img id="town-smith-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp">
-                    <img id="town-smith" alt="" src="assets/page01/smith/k1_q85.webp" onclick="playSmithSwing()">
-                    <img id="shop-keeper-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp" style="position:absolute; left:1436px; top:790px; width:102px; height:41px; object-fit:contain; pointer-events:none; z-index:0; opacity:0.4;">
-                    <div id="shop-keeper" onclick="playShopKeeper()" style="position:absolute; left:1422px; top:609px; width:130px; height:205px; z-index:1; pointer-events:auto; cursor:pointer;"><img id="shop-keeper-img" alt="" src="assets/cha/page/shopkeeper/shop_base_q85.webp" style="width:100%; height:100%; display:block; image-rendering:auto;"></div>
-                    <img id="shop-cat-shadow" alt="" aria-hidden="true" src="assets/cha/shadowclean_q85.webp" style="position:absolute; left:1617px; top:790px; width:102px; height:41px; object-fit:contain; pointer-events:none; z-index:0; opacity:0.4;">
-                    <img id="shop-cat" alt="Black cat" src="assets/cha/page/blackcat/cat_3_q85.webp" onclick="blackCatClick()" title="Black cat" style="position:absolute; left:1540px; top:713px; width:139px; height:96px; z-index:1; cursor:pointer; image-rendering:auto;">
-                    <div id="town-hero-wrap" onclick="switchView('character')" title="Character">
-                        <img id="town-hero" class="player-idle" alt="" src="">
-                    </div>
                 </div>
             </div>
         </div>
@@ -2618,10 +2631,10 @@
     <script src="js/crit-fx.js?v=20261124ef"></script>
     <script src="js/landscape.js?v=20261205nl"></script>
     <script src="js/fit-panels.js?v=20261204fp"></script>
-    <script src="js/bolt-fx.js?v=20261124ef"></script>
+    <script src="js/bolt-fx.js?v=20261207mb"></script>
     <script src="js/rewarded-ad.js?v=20261206ad"></script>
     <script src="js/play-billing.js?v=20261206cp"></script>
-    <script src="js/ui.js?v=20261206tn"></script>
+    <script src="js/ui.js?v=20261207mb"></script>
     <script src="js/equip-flash.js?v=20261124ef"></script>
     <script src="js/names-th.js?v=20261126pk"></script>
     <script src="js/i18n.js?v=20261121sf"></script>
@@ -2634,7 +2647,7 @@
     <script src="js/pet-finds.js?v=20261121pf3"></script>
     <script src="js/tower-page.js?v=20261121bm"></script>
     <script src="js/town.js?v=20261206tn"></script>
-    <script src="js/loader.js?v=20261205fs"></script>
+    <script src="js/loader.js?v=20261207mb"></script>
     <script src="js/asset-download.js?v=20261206dl"></script>
     <script src="js/app-update.js?v=20261206cp"></script>
     <script>
