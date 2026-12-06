@@ -163,6 +163,14 @@ async function cloudSignInAnonymous() {
 async function cloudSignInGmail() {
     if (!cloudInitClient()) return false;
     try {
+        const g = await cloudAppGoogleToken();
+        if (g) {
+            if (g.cancelled) return true;
+            const { error } = await cloudClient.auth.signInWithIdToken({ provider: 'google', token: g.idToken, nonce: g.nonce });
+            if (error) throw error;
+            location.reload(); // the normal start finds the signed-in player
+            return true;
+        }
         if (cloudAppOAuth()) return await cloudAppOAuthStart((opts) => cloudClient.auth.signInWithOAuth({ provider: 'google', options: opts }));
         // Google sends the browser back to this page, already signed in
         const { error } = await cloudClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
@@ -170,6 +178,7 @@ async function cloudSignInGmail() {
         return true;
     } catch (e) {
         console.warn('Gmail sign-in failed, this browser only:', e);
+        if (typeof IS_CAP_APP !== 'undefined' && IS_CAP_APP && e && e.message && typeof floatFailAt === 'function') { floatFailAt('Gmail sign-in failed: ' + e.message); return true; }
         return false;
     }
 }
@@ -372,6 +381,13 @@ async function cloudBindGmail() {
     if (!user) return { error: 'Cloud save is not signed in on this browser.' };
     if (!user.is_anonymous) return { error: 'This account is already linked.' };
     try {
+        const g = await cloudAppGoogleToken();
+        if (g) {
+            if (g.cancelled) return { sent: true };
+            await cloudAppLinkIdToken(g);
+            location.reload(); // back as the same player, now linked
+            return { sent: true };
+        }
         if (cloudAppOAuth()) {
             if (!(await cloudAppOAuthStart((opts) => cloudClient.auth.linkIdentity({ provider: 'google', options: opts })))) throw new Error('Could not open Google sign-in');
             return { sent: true };
@@ -489,6 +505,42 @@ function cloudCheckAdmin() {
 // That reopens the app (AndroidManifest); the page takes the session from the link and reloads, so the normal
 // start (firstPlayStart) finds the signed-in player.
 const CLOUD_APP_REDIRECT = 'com.runethread.game://login-callback';
+// Newer app builds sign in with Google's own account sheet instead (RuneThread.googleSignIn): no browser at all.
+// The Web client ID is the one set in Supabase → Authentication → Providers → Google.
+const GOOGLE_WEB_CLIENT_ID = '160802891253-m98q99u2bstu3k9s4v31clmpm8115ql3.apps.googleusercontent.com';
+// {idToken, nonce} | {cancelled: true} | null (not the app, or an app build without googleSignIn: use the browser)
+async function cloudAppGoogleToken() {
+    const n = typeof rtNative === 'function' ? rtNative() : null;
+    if (!n || !n.RuneThread || !window.crypto || !crypto.subtle) return null;
+    const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+    try {
+        const r = await n.RuneThread.googleSignIn({ clientId: GOOGLE_WEB_CLIENT_ID, nonce: hash });
+        if (r && r.cancelled) return { cancelled: true };
+        if (!r || !r.idToken) throw new Error('no Google token');
+        return { idToken: r.idToken, nonce: raw };
+    } catch (e) {
+        if ((e && e.code === 'UNIMPLEMENTED') || /not implemented/i.test((e && e.message) || '')) return null;
+        throw e;
+    }
+}
+// Links a Google token to the signed-in guest (supabase-js 2.45 has no call for this, so the auth server directly)
+async function cloudAppLinkIdToken(g) {
+    const { data } = await cloudClient.auth.getSession();
+    const at = data && data.session && data.session.access_token;
+    if (!at) throw new Error('Not signed in');
+    const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=id_token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + at },
+        body: JSON.stringify({ provider: 'google', id_token: g.idToken, nonce: g.nonce, link_identity: true }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.msg || j.error_description || j.message || ('error ' + res.status));
+    if (j.access_token && j.refresh_token) {
+        const { error } = await cloudClient.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
+        if (error) throw error;
+    }
+}
 const CLOUD_APP_BRIDGE = 'https://rune-thread.com/app-login.html';
 function cloudAppOAuth() {
     const n = typeof rtNative === 'function' ? rtNative() : null;

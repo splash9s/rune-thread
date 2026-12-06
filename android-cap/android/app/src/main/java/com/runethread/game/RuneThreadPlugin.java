@@ -4,6 +4,17 @@ import android.content.Intent;
 import android.net.Uri;
 
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClientStateListener;
@@ -32,6 +43,7 @@ import java.util.Map;
 // The game's link to the phone (window.Capacitor.Plugins.RuneThread in the page):
 //   showRewarded({slot, nonce, uid}): plays one AdMob rewarded ad (RewardedAdActivity); resolves when the player is back.
 //     The reward is credited by the admob-ssv server function, the game claims it (js/rewarded-ad.js).
+//   googleSignIn({clientId, nonce}) -> {idToken} | {cancelled: true}: Gmail sign-in with Google's account sheet.
 //   billingPrices({skus}) -> {items: [{id, price}]}: Google Play prices in the player's currency.
 //   billingBuy({sku, accountId}) -> {purchaseToken} | {cancelled: true} | {pending: true}: Google Play's purchase sheet.
 //   billingPurchases() -> {items: [{sku, purchaseToken}]}: paid purchases not consumed yet.
@@ -61,6 +73,42 @@ public class RuneThreadPlugin extends Plugin implements PurchasesUpdatedListener
         JSObject r = new JSObject();
         r.put("done", true);
         call.resolve(r);
+    }
+
+    // ---------- Gmail sign-in ----------
+    // googleSignIn({clientId, nonce}) -> {idToken} | {cancelled: true}: Google's own account sheet (no browser).
+    // clientId is the Web client ID that Supabase's Google sign-in uses; nonce is the SHA-256 (hex) of the page's
+    // random nonce. The page signs in to Supabase with the token (js/cloud.js). Needs an Android OAuth client for
+    // com.runethread.game and this app's signing key (SHA-1) in the same Google Cloud project.
+    @PluginMethod
+    public void googleSignIn(final PluginCall call) {
+        String clientId = call.getString("clientId", ""), nonce = call.getString("nonce", "");
+        if (clientId.isEmpty() || getActivity() == null) { call.reject("missing clientId"); return; }
+        GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(clientId).setNonce(nonce).build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
+        CredentialManager.create(getContext()).getCredentialAsync(getActivity(), request, null,
+            ContextCompat.getMainExecutor(getContext()),
+            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override public void onResult(GetCredentialResponse response) {
+                    Credential c = response.getCredential();
+                    if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                        JSObject r = new JSObject();
+                        r.put("idToken", GoogleIdTokenCredential.createFrom(c.getData()).getIdToken());
+                        call.resolve(r);
+                    } else {
+                        call.reject("unexpected sign-in result");
+                    }
+                }
+                @Override public void onError(GetCredentialException e) {
+                    if (e instanceof GetCredentialCancellationException) {
+                        JSObject r = new JSObject();
+                        r.put("cancelled", true);
+                        call.resolve(r);
+                    } else {
+                        call.reject(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                    }
+                }
+            });
     }
 
     // ---------- Google Play Billing ----------

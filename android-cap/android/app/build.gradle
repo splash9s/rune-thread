@@ -50,6 +50,9 @@ dependencies {
     implementation 'com.android.billingclient:billing:8.0.0'                 // Google Play purchases (RuneThreadPlugin)
     implementation 'com.google.android.gms:play-services-ads:23.6.0'         // rewarded ads (RewardedAdActivity)
     implementation 'com.google.android.ump:user-messaging-platform:3.1.0'    // ad consent (EEA, UK, Switzerland)
+    implementation 'androidx.credentials:credentials:1.5.0'                  // Gmail sign-in on the phone (RuneThreadPlugin.googleSignIn)
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
