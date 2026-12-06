@@ -75,6 +75,7 @@ public class RuneThreadPlugin extends Plugin implements PurchasesUpdatedListener
     private boolean adLoading = false;
     private PluginCall adCall;        // the ad the player asked for, waiting to be shown or playing
     private boolean adEarned = false; // the player watched long enough for the reward
+    private boolean adShowing = false; // the ad is on screen (the wait timeout no longer applies)
 
     @Override
     public void load() { main.post(this::preloadAd); }
@@ -123,7 +124,7 @@ public class RuneThreadPlugin extends Plugin implements PurchasesUpdatedListener
             adCall = call;
             if (readyAd != null) { showAd(); return; }
             preloadAd();
-            main.postDelayed(() -> { if (adCall == call && readyAd == null) adUnavailable(); }, AD_WAIT_MS);
+            main.postDelayed(() -> { if (adCall == call && !adShowing) adUnavailable(); }, AD_WAIT_MS);
         });
     }
 
@@ -134,20 +135,26 @@ public class RuneThreadPlugin extends Plugin implements PurchasesUpdatedListener
         if (call == null || ad == null || a == null) return;
         readyAd = null;
         adEarned = false;
+        adShowing = true;
         ad.setServerSideVerificationOptions(new ServerSideVerificationOptions.Builder()
             .setUserId(call.getString("uid", ""))
             .setCustomData(call.getString("slot", "") + ":" + call.getString("nonce", ""))
             .build());
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override public void onAdDismissedFullScreenContent() {
-                adCall = null;
-                JSObject r = new JSObject();
-                r.put("earned", adEarned);
-                call.setKeepAlive(false);
-                call.resolve(r);
-                preloadAd();
+                // The reward event can arrive just after the ad closes: answer a moment later
+                main.postDelayed(() -> {
+                    adShowing = false;
+                    adCall = null;
+                    JSObject r = new JSObject();
+                    r.put("earned", adEarned);
+                    call.setKeepAlive(false);
+                    call.resolve(r);
+                    preloadAd();
+                }, 500);
             }
             @Override public void onAdFailedToShowFullScreenContent(AdError error) {
+                adShowing = false;
                 adCall = null;
                 call.setKeepAlive(false);
                 call.reject("The ad could not open");
