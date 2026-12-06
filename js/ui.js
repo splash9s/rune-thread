@@ -5447,12 +5447,14 @@ function renderCharacterSkills() {
     root.innerHTML = html || '<span class="text-[10px] text-slate-500">No skill points invested yet.</span>';
 }
 
-// Skills page: the skill tree on the star map (map 4000x2233). Hub in the centre; Berserker up, Skofnung left,
-// Arcane right, Mithril down. Tier t sits at a set distance from the hub; a tier's nodes spread across the branch.
-const SKILL_MAP = { w: 4000, h: 2233, minS: 0.3, maxS: 1.6 };
-const SKILL_HUB = [2003, 1106];
+// Skills page: the skill tree on the star map. The map art is 2560x1080 shown at x2.053 (map 5257x2218), so the
+// tree is the same size as on the earlier 4000-wide map; the new art is wider, so the side branches reach further.
+// Hub on the trunk; Berserker up (branches), Skofnung left, Arcane right, Mithril down (roots).
+// Tier t sits at a set distance from the hub; a tier's nodes spread across the branch.
+const SKILL_MAP = { w: 5257, h: 2218, minS: 0.3, maxS: 1.6 };
+const SKILL_HUB = [2525, 1090];
 const SKILL_DEFAULT_ZOOM = 1.1;
-const SKILL_RADII = { v: [220, 380, 540, 700, 860, 1000], h: [330, 600, 870, 1140, 1410, 1640] }; // tiers 1..5, then capstone
+const SKILL_RADII = { v: [220, 380, 540, 700, 860, 1000], h: [480, 870, 1260, 1650, 2045, 2380] }; // tiers 1..5, then capstone
 const SKILL_SPREAD = { v: 200, h: 165 }; // gap between nodes of one tier
 const SKILL_NODE_SIZE = { small: [80, 81], cap: [130, 132] };
 function skillNodePos(id) {
@@ -5667,7 +5669,7 @@ function renderSkillPage() {
 
     const mapSlot = document.getElementById('skill-map-slot');
     if (mapSlot && !mapSlot.firstChild) {
-        mapSlot.innerHTML = '<img class="skill-map" src="assets/pages/skill/skillmap_q85.webp?v=3" alt="">';
+        mapSlot.innerHTML = '<img class="skill-map" src="assets/pages/skill/skillmap2_q85.webp" alt="">';
     }
 
     const sets = skillSets();
@@ -5702,7 +5704,7 @@ function renderSkillPage() {
         const pa = P(a), pb = P(b);
         return `<line x1="${pa[0]}" y1="${pa[1]}" x2="${pb[0]}" y2="${pb[1]}" class="${c}"/>`;
     }).join('');
-    const svg = `<svg id="skill-paths" width="4000" height="2233" viewBox="0 0 4000 2233"><defs><filter id="skill-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="4000" height="2233"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${lines}</svg>`;
+    const svg = `<svg id="skill-paths" width="5257" height="2218" viewBox="0 0 5257 2218"><defs><filter id="skill-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="5257" height="2218"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${lines}</svg>`;
 
     nodes.innerHTML = svg + hubHtml + nodesHtml;
     skillEnsureView();

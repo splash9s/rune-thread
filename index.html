@@ -92,17 +92,17 @@
         #skill-sp-badge { background-color: #111a2c !important; border: 2px solid #26344f !important; border-radius: 16px; color: #e9edf5 !important; }
         #skill-sp-badge * { color: #e9edf5 !important; }
         #skill-pending-bar:empty { display: none !important; }
-        /* Skill page: zoomable star map (4000x2233) with skill nodes; drag to pan, wheel or +/- to zoom */
+        /* Skill page: zoomable star map (5257x2218: the 2560x1080 art at x2.053)  with skill nodes; drag to pan, wheel or +/- to zoom */
         #skill-viewport { position: absolute; left: 0; top: 70px; width: 1920px; height: 1010px; overflow: hidden; z-index: 2; cursor: grab; touch-action: none; user-select: none; }
         #skill-viewport.dragging { cursor: grabbing; }
-        #skill-world { position: absolute; left: 0; top: 0; width: 4000px; height: 2233px; transform-origin: 0 0; }
-        #skill-world > .skill-map { position: absolute; left: 0; top: 0; width: 4000px; height: 2233px; pointer-events: none; }
-        #skill-nodes { position: absolute; left: 0; top: 0; width: 4000px; height: 2233px; }
+        #skill-world { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; transform-origin: 0 0; }
+        #skill-world .skill-map { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; pointer-events: none; }
+        #skill-nodes { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; }
         .skill-node { position: absolute; width: 120px; height: 122px; cursor: pointer; }
         .skill-node img { display: block; width: 120px; height: 122px; pointer-events: none; }
         .skill-node.is-off { cursor: default; filter: grayscale(.5) brightness(.85); }
         .skill-node.is-hub { cursor: default; pointer-events: none; }
-        #skill-paths { position: absolute; left: 0; top: 0; width: 4000px; height: 2233px; pointer-events: none; overflow: visible; }
+        #skill-paths { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; pointer-events: none; overflow: visible; }
         #skill-paths .skill-path { stroke: rgba(245, 225, 175, .5); stroke-width: 7; stroke-linecap: round; }
         #skill-paths .skill-path-open { stroke: #fcd34d; stroke-width: 9; stroke-linecap: round; opacity: .9; filter: url(#skill-glow); }
         #skill-paths .skill-path-lit { stroke: #8ff0ff; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 26 16; animation: skillFlow 1.1s linear infinite; filter: url(#skill-glow); }
@@ -2634,7 +2634,7 @@
     <script src="js/bolt-fx.js?v=20261207mb"></script>
     <script src="js/rewarded-ad.js?v=20261206ad"></script>
     <script src="js/play-billing.js?v=20261206cp"></script>
-    <script src="js/ui.js?v=20261207mb"></script>
+    <script src="js/ui.js?v=20261207sk"></script>
     <script src="js/equip-flash.js?v=20261124ef"></script>
     <script src="js/names-th.js?v=20261126pk"></script>
     <script src="js/i18n.js?v=20261121sf"></script>
