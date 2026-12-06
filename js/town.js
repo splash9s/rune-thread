@@ -41,7 +41,9 @@
             const bg = st.querySelector('.ts-bg');
             const src = bg && (bg.currentSrc || bg.getAttribute('src'));
             if (src && !src.startsWith('data:')) {
-                host.classList.add('side-fill');
+                // only when missing: adding a class that is already there still counts as a change for the
+                // MutationObserver below, which would re-fit, add it again... and freeze the page
+                if (!host.classList.contains('side-fill')) host.classList.add('side-fill');
                 const v = `url("${src}")`;
                 if (host.style.getPropertyValue('--side-bg') !== v) host.style.setProperty('--side-bg', v);
             }
@@ -68,10 +70,12 @@
     window.addEventListener('load', () => { setTimeout(fitTown, 300); setTimeout(fitTown, 1500); });
     // re-fit a screen when it opens (a view shows when its "hidden" class goes)
     if (window.MutationObserver) {
+        // only when "hidden" was just removed (a screen opened), never for other class changes
+        const wasHidden = (v) => /(^|\s)hidden(\s|$)/.test(v || '');
         const mo = new MutationObserver((list) => {
-            if (list.some(m => !m.target.classList.contains('hidden') && m.target.querySelector('.town-stage'))) fitTown();
+            if (list.some(m => wasHidden(m.oldValue) && !m.target.classList.contains('hidden') && m.target.querySelector('.town-stage'))) fitTown();
         });
-        document.querySelectorAll('.town-stage').forEach(st => { if (st.parentElement) mo.observe(st.parentElement, { attributes: true, attributeFilter: ['class'] }); });
+        document.querySelectorAll('.town-stage').forEach(st => { if (st.parentElement) mo.observe(st.parentElement, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); });
     }
     fitTown();
 
