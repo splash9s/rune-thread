@@ -1018,7 +1018,7 @@ function showCombatText(selector, text, variant, delayMs = 0) {
         const anchor = document.querySelector(selector);
         const stage = document.querySelector('#combat-stage .ts-inner');
         if (!anchor || !stage) return;
-        const sc = parseFloat(stage.style.transform.replace(/[^0-9.]/g, '')) || 1;
+        const sc = (parseFloat((stage.style.transform.match(/scale\(([0-9.e-]+)/) || [])[1]) || 1);
         const b = anchor.getBoundingClientRect(), ib = stage.getBoundingClientRect();
         const slot = takeCombatTextSlot(selector);
         const d = document.createElement('div');
@@ -1048,7 +1048,7 @@ function showGroundDrop(monsterIndex, iconHTML) {
     const anchor = document.querySelector(`#monsters-lineup-container > div:nth-child(${monsterIndex + 1}) img`);
     const stage = document.querySelector('#combat-stage .ts-inner');
     if (!anchor || !stage) return;
-    const sc = parseFloat(stage.style.transform.replace(/[^0-9.]/g, '')) || 1;
+    const sc = (parseFloat((stage.style.transform.match(/scale\(([0-9.e-]+)/) || [])[1]) || 1);
     const b = anchor.getBoundingClientRect(), ib = stage.getBoundingClientRect();
     const d = document.createElement('div');
     d.className = 'ground-drop';
@@ -1110,7 +1110,7 @@ function showHealAura(selector) {
     const anchor = document.querySelector(selector);
     const stage = document.querySelector('#combat-stage .ts-inner');
     if (!anchor || !stage) return;
-    const sc = parseFloat(stage.style.transform.replace(/[^0-9.]/g, '')) || 1;
+    const sc = (parseFloat((stage.style.transform.match(/scale\(([0-9.e-]+)/) || [])[1]) || 1);
     const b = anchor.getBoundingClientRect(), ib = stage.getBoundingClientRect();
     const size = Math.max(b.width, b.height) / sc * 1.2;
     const cx = (b.left + b.width / 2 - ib.left) / sc, cy = (b.top + b.height / 2 - ib.top) / sc;
@@ -1479,7 +1479,7 @@ function playArmorBreakFx() {
     const sprite = document.getElementById('combat-player-sprite');
     const stage = document.querySelector('#combat-stage .ts-inner');
     if (!sprite || !stage) return;
-    const sc = parseFloat(stage.style.transform.replace(/[^0-9.]/g, '')) || 1;
+    const sc = (parseFloat((stage.style.transform.match(/scale\(([0-9.e-]+)/) || [])[1]) || 1);
     const r = sprite.getBoundingClientRect(), ib = stage.getBoundingClientRect();
     const cx = (r.left + r.width / 2 - ib.left) / sc;
     const cy = (r.top + r.height * 0.45 - ib.top) / sc;
@@ -2167,7 +2167,7 @@ async function changeEarthLayers() {
     [bg, base, fg].forEach(el => {
         el.style.left = is3d ? '-64px' : '0px';
         el.style.top = is3d ? '-36px' : '0px';
-        el.style.width = is3d ? (earthStageInnerWidth() + 128) + 'px' : '1920px';
+        el.style.width = (earthStageInnerWidth() + (is3d ? 128 : 0)) + 'px';
         el.style.height = is3d ? '1152px' : '1080px';
     });
     // Parallax: the ground (with the fighters on it) stays still; the forest and sky drift against it, the sky more

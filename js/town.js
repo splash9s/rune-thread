@@ -25,20 +25,22 @@
         const vh = hr && hr.height > 0 ? hr.height : Math.max(window.innerHeight, de.clientHeight || 0);
         const s = Math.min(vw / W, vh / H);
         if (!inn || !s) return;
-        inn.style.transform = `scale(${s})`;
-        // data-fill stages stretch to the full window width (the extra width is added on the right)
+        // data-fill stages stretch to the full window width. The scene is moved right by half the extra width (--cx)
+        // so it sits in the middle; the battle's left panels and right buttons are moved back out to the edges by CSS
+        // (.cs-left / .cs-right / .cs-wide in index.html)
         const DW = st.dataset.fill ? Math.max(W, vw / s) : W;
+        const cx = Math.round((DW - W) / 2);
+        inn.style.transform = cx ? `scale(${s}) translateX(${cx}px)` : `scale(${s})`;
+        inn.style.setProperty('--cx', cx + 'px');
         inn.style.width = DW + 'px';
         st.dataset.dw = DW;
         st.style.width = (DW * s) + 'px';
         st.style.height = (H * s) + 'px';
         if (st.id === 'combat-stage') {
-            // keep the 3D earth layers as wide as the stage when the window changes size
+            // keep the art layers as wide as the stage when the window changes size (3D art has 64px spare on each side)
             const bgEl = document.getElementById('earth-bg');
-            if (bgEl && bgEl.classList.contains('earth3d-far')) {
-                ['earth-bg', 'earth-base', 'earth-fg'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = (DW + 128) + 'px'; });
-            }
-            document.querySelectorAll('#combat-stage .combat-vignette, #combat-stage #earth-light').forEach(el => { el.style.width = DW + 'px'; });
+            const is3d = bgEl && bgEl.classList.contains('earth3d-far');
+            ['earth-bg', 'earth-base', 'earth-fg'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = (DW + (is3d ? 128 : 0)) + 'px'; });
         }
     }
     // Width of the combat stage in design pixels (used to stretch the 3D earth layers)

@@ -52,7 +52,7 @@ function playHealCircle(gained, asked, sel) {
         // Monster: the circle sits under its feet (stage coordinates, like the other combat effects)
         const anchor = document.querySelector(sel);
         if (!anchor) return false;
-        const sc = parseFloat(inner.style.transform.replace(/[^0-9.]/g, '')) || 1;
+        const sc = (parseFloat((inner.style.transform.match(/scale\(([0-9.e-]+)/) || [])[1]) || 1);
         const b = anchor.getBoundingClientRect(), ib = inner.getBoundingClientRect();
         feet = { x: (b.left + b.width / 2 - ib.left) / sc, y: (b.bottom - ib.top) / sc - 4 };
     } else {
