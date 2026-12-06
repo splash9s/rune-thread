@@ -7559,6 +7559,7 @@ function renderCharLights() {
     set('tent-left', L && !R);
     set('tent-right', R && !L);
     set('tent-both', L && R);
+    if (typeof refreshSideBg === 'function') refreshSideBg('view-character'); // the blurred sides follow the lit tent
     syncTentLights();
     syncTentSparkEmitters();
 }
@@ -9226,6 +9227,7 @@ function applyHomeArt() {
     setSrc('tent-left', t.left); setSrc('tent-right', t.right); setSrc('tent-both', t.both);
     const off = document.querySelector('#view-character .ts-bg');
     if (off && off.getAttribute('src') !== t.off) off.setAttribute('src', t.off);
+    if (typeof refreshSideBg === 'function') refreshSideBg('view-character');
     setSrc('town-pet-house', HOME_PET_ART[homePetViewLevel()]);
 }
 function homeStyles() {

@@ -37,17 +37,7 @@
         st.style.width = (DW * s) + 'px';
         st.style.height = (H * s) + 'px';
         // Pages narrower than the screen: the side space shows the page's own background, blurred (CSS .side-fill)
-        if (host && host.classList.contains('art-screen') && host.id !== 'view-combat' && host.id !== 'view-town') {
-            const bg = st.querySelector('.ts-bg');
-            const src = bg && (bg.currentSrc || bg.getAttribute('src'));
-            if (src && !src.startsWith('data:')) {
-                // only when missing: adding a class that is already there still counts as a change for the
-                // MutationObserver below, which would re-fit, add it again... and freeze the page
-                if (!host.classList.contains('side-fill')) host.classList.add('side-fill');
-                const v = `url("${src}")`;
-                if (host.style.getPropertyValue('--side-bg') !== v) host.style.setProperty('--side-bg', v);
-            }
-        }
+        if (host && host.classList.contains('art-screen') && host.id !== 'view-combat' && host.id !== 'view-town') sideBg(host, st);
         if (st.id === 'combat-stage') {
             // keep the art layers as wide as the stage when the window changes size (3D art has 64px spare on each side)
             const bgEl = document.getElementById('earth-bg');
@@ -55,6 +45,24 @@
             ['earth-bg', 'earth-base', 'earth-fg'].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = (DW + (is3d ? 128 : 0)) + 'px'; });
         }
     }
+    // The side space beside the art shows the picture on screen: the page background, or on the tent page the
+    // lit tent picture that covers it (the base is the dark "lights off" tent). renderCharLights calls this again.
+    function sideBg(host, st) {
+        const lit = Array.from(st.querySelectorAll('.tent-light')).find(el => el.style.opacity === '1');
+        const bg = lit || st.querySelector('.ts-bg');
+        const src = bg && (bg.currentSrc || bg.getAttribute('src'));
+        if (!src || src.startsWith('data:')) return;
+        // only when missing: adding a class that is already there still counts as a change for the
+        // MutationObserver below, which would re-fit, add it again... and freeze the page
+        if (!host.classList.contains('side-fill')) host.classList.add('side-fill');
+        const v = `url("${src}")`;
+        if (host.style.getPropertyValue('--side-bg') !== v) host.style.setProperty('--side-bg', v);
+    }
+    window.refreshSideBg = function (hostId) {
+        const host = document.getElementById(hostId);
+        const st = host && host.querySelector('.town-stage');
+        if (st && host.classList.contains('side-fill')) sideBg(host, st);
+    };
     // Width of the combat stage in design pixels (used to stretch the 3D earth layers)
     window.earthStageWidth = function () {
         const st = document.getElementById('combat-stage');
