@@ -166,6 +166,7 @@ async function cloudSignInGmail() {
         const g = await cloudAppGoogleToken();
         if (g) {
             if (g.cancelled) return true;
+            cloudBusy('Signing in...');
             const { error } = await cloudClient.auth.signInWithIdToken({ provider: 'google', token: g.idToken, nonce: g.nonce });
             if (error) throw error;
             location.reload(); // the normal start finds the signed-in player
@@ -177,6 +178,7 @@ async function cloudSignInGmail() {
         if (error) throw error;
         return true;
     } catch (e) {
+        cloudBusy(null);
         console.warn('Gmail sign-in failed, this browser only:', e);
         if (typeof IS_CAP_APP !== 'undefined' && IS_CAP_APP && e && e.message && typeof floatFailAt === 'function') { floatFailAt('Gmail sign-in failed: ' + e.message); return true; }
         return false;
@@ -384,6 +386,7 @@ async function cloudBindGmail() {
         const g = await cloudAppGoogleToken();
         if (g) {
             if (g.cancelled) return { sent: true };
+            cloudBusy('Linking Gmail...');
             await cloudAppLinkIdToken(g);
             location.reload(); // back as the same player, now linked
             return { sent: true };
@@ -396,6 +399,7 @@ async function cloudBindGmail() {
         if (error) throw error;
         return { sent: true };
     } catch (e) {
+        cloudBusy(null);
         console.warn('Bind Gmail failed:', e);
         return { error: (e && e.message) ? e.message : 'Could not start Gmail linking right now.' };
     }
@@ -523,6 +527,20 @@ async function cloudAppGoogleToken() {
         if ((e && e.code === 'UNIMPLEMENTED') || /not implemented/i.test((e && e.message) || '')) return null;
         throw e;
     }
+}
+// Full-screen "Signing in..." with a spinner while the app signs in and reloads (null removes it)
+function cloudBusy(text) {
+    let el = document.getElementById('cloud-busy');
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'cloud-busy';
+        el.style.cssText = 'position:fixed; inset:0; z-index:250; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:rgba(5,10,20,.8); color:#e9edf5; font:700 18px sans-serif;';
+        el.innerHTML = '<div style="width:44px; height:44px; border:4px solid rgba(251,191,36,.25); border-top-color:#fbbf24; border-radius:50%; animation:cloudBusySpin .8s linear infinite;"></div><div></div>'
+            + '<style>@keyframes cloudBusySpin { to { transform: rotate(360deg); } }</style>';
+        document.body.appendChild(el);
+    }
+    el.children[1].textContent = text;
 }
 // Links a Google token to the signed-in guest (supabase-js 2.45 has no call for this, so the auth server directly)
 async function cloudAppLinkIdToken(g) {
