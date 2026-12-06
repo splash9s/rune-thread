@@ -134,6 +134,15 @@ if (bump) {
   fs.writeFileSync(gradlePath, gradle);
   console.log(`Version is now ${v}.`);
 }
+// 5. The app opens the game with its version in the address ("/?src=android&av=8"), so the game can ask players on an
+// old version to update from Google Play (js/app-update.js, data/app-version.json)
+{
+  const code = Number(JSON.parse(read(twaPath)).appVersionCode) || 1;
+  const start = `/?src=android&av=${code}`;
+  fs.writeFileSync(twaPath, read(twaPath).replace(/("startUrl"\s*:\s*)"[^"]*"/, (m, a) => `${a}"${start}"`));
+  fs.writeFileSync(gradlePath, read(gradlePath).replace(/launchUrl:\s*'[^']*'/, `launchUrl: '${start}'`));
+  console.log(`Start address: ${start}`);
+}
 fs.writeFileSync(path.join(dir, "manifest-checksum.txt"), crypto.createHash("sha1").update(fs.readFileSync(twaPath)).digest("hex"));
 
 console.log(`Ad screen, ad ID permission, Chrome launcher and sideways start screen added to ${dir} for ${pkg}.`);

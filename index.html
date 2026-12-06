@@ -2635,6 +2635,7 @@
     <script src="js/town.js?v=20261206fz"></script>
     <script src="js/loader.js?v=20261205fs"></script>
     <script src="js/asset-download.js?v=20261206dl"></script>
+    <script src="js/app-update.js?v=20261206au"></script>
     <script>
         // Service worker (sw.js): pictures and code are kept on the phone for fast starts, and an offline screen
         // replaces the browser's "no internet" page. Registered after the page has loaded so it never slows the first start.
@@ -2667,6 +2668,7 @@
         }
         setMusicTrack('town');
         if (typeof startBackgroundArtDownload === 'function') startBackgroundArtDownload(); // Android app, Wi-Fi only
+        if (typeof checkAppUpdate === 'function') checkAppUpdate(); // Android app: ask to update from Google Play when the app is old
         if (typeof refreshShopAndAlerts === 'function') refreshShopAndAlerts();
         if (typeof refreshAccountBar === 'function') refreshAccountBar();
         if (typeof cloudStart === 'function') cloudStart();
