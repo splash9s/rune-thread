@@ -36,6 +36,16 @@
         st.dataset.dw = DW;
         st.style.width = (DW * s) + 'px';
         st.style.height = (H * s) + 'px';
+        // Pages narrower than the screen: the side space shows the page's own background, blurred (CSS .side-fill)
+        if (host && host.classList.contains('art-screen') && host.id !== 'view-combat' && host.id !== 'view-town') {
+            const bg = st.querySelector('.ts-bg');
+            const src = bg && (bg.currentSrc || bg.getAttribute('src'));
+            if (src && !src.startsWith('data:')) {
+                host.classList.add('side-fill');
+                const v = `url("${src}")`;
+                if (host.style.getPropertyValue('--side-bg') !== v) host.style.setProperty('--side-bg', v);
+            }
+        }
         if (st.id === 'combat-stage') {
             // keep the art layers as wide as the stage when the window changes size (3D art has 64px spare on each side)
             const bgEl = document.getElementById('earth-bg');

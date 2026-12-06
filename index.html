@@ -332,6 +332,10 @@
         /* Android app: phones are wider than the 16:9 town art; the side space shows the town art blurred and dimmed */
         html.android-app #view-town:not(.hidden)::before { content: ''; position: absolute; inset: -40px; background: url(assets/page01/mainbg03_q85.webp) center / cover no-repeat; filter: blur(16px) brightness(.45); pointer-events: none; }
         html.android-app #view-town .town-stage { z-index: 1; }
+        /* Every other art page in the app: the space beside the 16:9 art shows that page's own background, blurred
+           (--side-bg is set by fitStage in js/town.js). Floating pages (over the main page) and the battle are left out. */
+        html.android-app .art-screen.side-fill:not(.hidden):not(.friend-float):not(.events-float):not(.float-page)::before { content: ''; position: absolute; inset: -40px; background: var(--side-bg) center / cover no-repeat; filter: blur(16px) brightness(.45); pointer-events: none; }
+        html.android-app .art-screen.side-fill .town-stage { position: relative; z-index: 1; }
         .ts-inner { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #1a1410; }
         .ts-inner .ts-bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
         .ts-inner .ui { position: absolute; cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -2628,7 +2632,7 @@
     <script src="js/friends.js?v=20261126fr"></script>
     <script src="js/pet-finds.js?v=20261121pf3"></script>
     <script src="js/tower-page.js?v=20261121bm"></script>
-    <script src="js/town.js?v=20261206cx"></script>
+    <script src="js/town.js?v=20261206sf"></script>
     <script src="js/loader.js?v=20261205fs"></script>
     <script src="js/asset-download.js?v=20261206dl"></script>
     <script>
