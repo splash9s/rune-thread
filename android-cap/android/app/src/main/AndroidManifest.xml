@@ -34,15 +34,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Rewarded ads (AdMob). Opened by RuneThreadPlugin.showRewarded. -->
+        <!-- Rewarded ads (AdMob): loaded and shown by RuneThreadPlugin -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9953980849513175~5629584160" />
-        <activity
-            android:name=".RewardedAdActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

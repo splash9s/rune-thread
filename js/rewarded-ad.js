@@ -33,6 +33,7 @@ function playRewardedAd(slot, seconds, onTick, onDone, onFail) {
 // When the player earns the reward, AdMob calls the admob-ssv server function, which records it for this player
 // and this ad (the nonce). Back in the game, the page claims that record once (claim_ad_reward) and gives the reward.
 // Closing the ad early, or an ad that never loaded, gives nothing.
+// The Capacitor app (version 9+) shows the ad itself and gives the reward from AdMob's reward event (see below).
 const ANDROID_AD_OPEN_MS = 15000;  // the ad screen must open within this time
 const ANDROID_AD_CLAIM_MS = 30000; // after the player returns, how long to wait for AdMob's server call (it can take several seconds)
 function androidAdFail(text) { if (typeof floatFailAt === 'function') floatFailAt(text); }
@@ -64,6 +65,20 @@ function playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail) {
     };
     onTick(seconds, stop);
     if (stopped) return stop;
+    // Capacitor app (android-cap/): the app keeps an ad loaded, shows it at once and says whether the player
+    // watched it to the reward (AdMob's own reward event), so the reward is given as soon as the ad closes
+    const nat = typeof rtNative === 'function' ? rtNative() : null;
+    if (nat && nat.RuneThread) {
+        nat.RuneThread.showRewarded({ slot, nonce, uid })
+            .then((r) => {
+                if (stopped) return;
+                stop();
+                if (r && r.earned) onDone();
+                else failed('No reward: the ad was not finished');
+            })
+            .catch((e) => { if (!stopped) { stop(); failed((e && e.message) || 'No ad is available right now'); } });
+        return stop;
+    }
     document.addEventListener('visibilitychange', onVisible);
     timer = setInterval(() => {
         if (stopped) return;
@@ -77,15 +92,6 @@ function playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail) {
             failed('The ad could not open');
         }
     }, 1000);
-    // Capacitor app: the app's plugin opens the same ad screen and answers when the player is back
-    const nat = typeof rtNative === 'function' ? rtNative() : null;
-    if (nat && nat.RuneThread) {
-        hidden = true;
-        nat.RuneThread.showRewarded({ slot, nonce, uid })
-            .then(() => { if (!returnedAt) returnedAt = Date.now(); })
-            .catch(() => { if (!stopped) { stop(); failed('The ad could not open'); } });
-        return stop;
-    }
     // Must run inside the player's tap, so it stays synchronous
     const q ='slot=' + encodeURIComponent(slot) + '&nonce=' + encodeURIComponent(nonce) + '&uid=' + encodeURIComponent(uid);
     location.href = 'intent://rewarded?' + q + '#Intent;scheme=runethread;package=' + ANDROID_PACKAGE + ';end';
