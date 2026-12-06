@@ -34,7 +34,7 @@ function playRewardedAd(slot, seconds, onTick, onDone, onFail) {
 // and this ad (the nonce). Back in the game, the page claims that record once (claim_ad_reward) and gives the reward.
 // Closing the ad early, or an ad that never loaded, gives nothing.
 const ANDROID_AD_OPEN_MS = 15000;  // the ad screen must open within this time
-const ANDROID_AD_CLAIM_MS = 15000; // after the player returns, how long to wait for AdMob's server call
+const ANDROID_AD_CLAIM_MS = 30000; // after the player returns, how long to wait for AdMob's server call (it can take several seconds)
 function androidAdFail(text) { if (typeof floatFailAt === 'function') floatFailAt(text); }
 function playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail) {
     const failed = (text) => { androidAdFail(text); if (typeof onFail === 'function') onFail(); };

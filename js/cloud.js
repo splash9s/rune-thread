@@ -403,6 +403,29 @@ async function cloudDeleteSave() {
     }
 }
 
+// Settings → Sign out (linked accounts only): saves the latest progress to the cloud first, then signs this
+// device out and clears the local copy, so the next start shows the sign-in page and another account starts clean.
+// Returns false when the save could not reach the cloud (the player stays signed in).
+async function cloudSignOut() {
+    if (!cloudClient) return false;
+    try {
+        if (cloudUserId && !cloudDisabled) {
+            const localAt = Number(localStorage.getItem('ragnatale_save_at')) || Date.now();
+            const { error } = await cloudClient.from('saves').upsert({ user_id: cloudUserId, data: player, updated_at: new Date(localAt).toISOString() });
+            if (error) throw error;
+        }
+        cloudDisabled = true;
+        cloudDirty = false;
+        await cloudClient.auth.signOut({ scope: 'local' });
+    } catch (e) {
+        console.warn('Sign out failed:', e);
+        return false;
+    }
+    localStorage.removeItem('ragnatale_save');
+    localStorage.removeItem('ragnatale_save_at');
+    return true;
+}
+
 // ---- Play stats and the developer check (needs supabase/admin.sql) ----
 
 // Counts the seconds the game is open and visible, and sends them about once a minute (client total)
@@ -461,17 +484,19 @@ function cloudCheckAdmin() {
 
 // ---- Gmail sign-in in the Capacitor app (android-cap/) ----
 // Google refuses sign-in inside an app's WebView, so the app opens Google in a browser tab (Browser plugin).
-// Supabase then sends the player back to com.runethread.game://login-callback (allowed in Supabase: Authentication →
-// URL Configuration → Redirect URLs), which reopens the app (AndroidManifest). The page takes the session from that
-// link and reloads, so the normal start (firstPlayStart) finds the signed-in player.
+// Supabase then sends the tab to app-login.html on this site, which opens com.runethread.game://login-callback with an
+// intent link naming the app's package (a bare custom-scheme redirect could make Android offer other apps).
+// That reopens the app (AndroidManifest); the page takes the session from the link and reloads, so the normal
+// start (firstPlayStart) finds the signed-in player.
 const CLOUD_APP_REDIRECT = 'com.runethread.game://login-callback';
+const CLOUD_APP_BRIDGE = 'https://rune-thread.com/app-login.html';
 function cloudAppOAuth() {
     const n = typeof rtNative === 'function' ? rtNative() : null;
     return n && n.Browser && n.App ? n : null;
 }
 async function cloudAppOAuthStart(start) {
     const n = cloudAppOAuth();
-    const { data, error } = await start({ redirectTo: CLOUD_APP_REDIRECT, skipBrowserRedirect: true });
+    const { data, error } = await start({ redirectTo: CLOUD_APP_BRIDGE, skipBrowserRedirect: true });
     if (error) throw error;
     if (!data || !data.url) return false;
     await n.Browser.open({ url: data.url });
@@ -488,6 +513,7 @@ async function cloudAppOAuthStart(start) {
         try {
             const u = new URL(url.replace(/^com\.runethread\.game:\/\//, 'https://app/'));
             const h = new URLSearchParams(u.hash.replace(/^#/, ''));
+            u.searchParams.forEach((v, k) => { if (!h.has(k)) h.set(k, v); }); // app-login.html sends them as the query
             const err = h.get('error_description') || u.searchParams.get('error_description');
             if (err) throw new Error(err.replace(/\+/g, ' '));
             const code = u.searchParams.get('code');

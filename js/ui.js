@@ -169,6 +169,8 @@ async function refreshBindEmail() {
     if (errEl && window.bindErrorMsg) { errEl.textContent = window.bindErrorMsg; window.bindErrorMsg = null; }
     // Not signed in (offline play): Sign in with Gmail instead of Bind
     document.getElementById('settings-signin-box')?.classList.toggle('hidden', !!user);
+    // Sign out only for linked accounts (a guest who signs out could never get back in)
+    document.getElementById('sign-out-btn')?.classList.toggle('hidden', !user || !!user.is_anonymous);
     if (!btn) return;
     // Bind Gmail only for guests; hidden for offline play and for linked accounts
     if (!user || !user.is_anonymous) { btn.classList.add('hidden'); return; }
@@ -189,6 +191,28 @@ async function bindGmail() {
     if (msg) msg.textContent = '';
     const r = await cloudBindGmail();
     if (r.error && msg) msg.textContent = 'Gmail link failed: ' + r.error;
+}
+
+// Settings → Sign out: asks first, saves to the cloud, signs out and goes back to the sign-in page
+function signOutGame() {
+    const html = `<div class="flex flex-col gap-3 text-left">
+        <p class="text-xs text-slate-200">Your progress is saved to your account. You can sign in again any time.</p>
+        <div class="flex gap-2 justify-end">
+            <button onclick="closeModal()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs cursor-pointer">Cancel</button>
+            <button id="sign-out-yes" class="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-slate-100 font-bold text-xs cursor-pointer">Sign out</button>
+        </div></div>`;
+    showModal("Sign out?", '', html, null);
+    const yes = document.getElementById('sign-out-yes');
+    if (!yes) return;
+    yes.onclick = async () => {
+        yes.disabled = true;
+        yes.textContent = 'Saving...';
+        saveGame();
+        const ok = typeof cloudSignOut === 'function' && await cloudSignOut();
+        if (ok) { location.reload(); return; }
+        closeModal();
+        if (typeof floatFailAt === 'function') floatFailAt('Could not save to the cloud. Check your connection and try again.');
+    };
 }
 
 // Reset is only confirmed when the player types their exact player name
