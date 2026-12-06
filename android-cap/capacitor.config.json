@@ -1,0 +1,18 @@
+{
+  "appId": "com.runethread.game",
+  "appName": "Rune Thread",
+  "webDir": "www",
+  "server": {
+    "url": "https://rune-thread.com/?src=android&av=9",
+    "errorPath": "index.html",
+    "allowNavigation": ["rune-thread.com", "*.supabase.co", "challenges.cloudflare.com"]
+  },
+  "android": {
+    "appendUserAgent": "RuneThreadApp/9",
+    "backgroundColor": "#050a14",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable" }
+  }
+}

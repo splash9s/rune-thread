@@ -163,6 +163,7 @@ async function cloudSignInAnonymous() {
 async function cloudSignInGmail() {
     if (!cloudInitClient()) return false;
     try {
+        if (cloudAppOAuth()) return await cloudAppOAuthStart((opts) => cloudClient.auth.signInWithOAuth({ provider: 'google', options: opts }));
         // Google sends the browser back to this page, already signed in
         const { error } = await cloudClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
         if (error) throw error;
@@ -371,6 +372,10 @@ async function cloudBindGmail() {
     if (!user) return { error: 'Cloud save is not signed in on this browser.' };
     if (!user.is_anonymous) return { error: 'This account is already linked.' };
     try {
+        if (cloudAppOAuth()) {
+            if (!(await cloudAppOAuthStart((opts) => cloudClient.auth.linkIdentity({ provider: 'google', options: opts })))) throw new Error('Could not open Google sign-in');
+            return { sent: true };
+        }
         const { error } = await cloudClient.auth.linkIdentity({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
         if (error) throw error;
         return { sent: true };
@@ -453,3 +458,50 @@ function cloudCheckAdmin() {
         document.head.appendChild(s);
     });
 }
+
+// ---- Gmail sign-in in the Capacitor app (android-cap/) ----
+// Google refuses sign-in inside an app's WebView, so the app opens Google in a browser tab (Browser plugin).
+// Supabase then sends the player back to com.runethread.game://login-callback (allowed in Supabase: Authentication →
+// URL Configuration → Redirect URLs), which reopens the app (AndroidManifest). The page takes the session from that
+// link and reloads, so the normal start (firstPlayStart) finds the signed-in player.
+const CLOUD_APP_REDIRECT = 'com.runethread.game://login-callback';
+function cloudAppOAuth() {
+    const n = typeof rtNative === 'function' ? rtNative() : null;
+    return n && n.Browser && n.App ? n : null;
+}
+async function cloudAppOAuthStart(start) {
+    const n = cloudAppOAuth();
+    const { data, error } = await start({ redirectTo: CLOUD_APP_REDIRECT, skipBrowserRedirect: true });
+    if (error) throw error;
+    if (!data || !data.url) return false;
+    await n.Browser.open({ url: data.url });
+    return true;
+}
+(function cloudAppOAuthListen() {
+    const n = cloudAppOAuth();
+    if (!n) return;
+    n.App.addListener('appUrlOpen', async (ev) => {
+        const url = (ev && ev.url) || '';
+        if (url.indexOf(CLOUD_APP_REDIRECT) !== 0) return;
+        try { await n.Browser.close(); } catch (e) { /* already closed */ }
+        if (!cloudInitClient()) return;
+        try {
+            const u = new URL(url.replace(/^com\.runethread\.game:\/\//, 'https://app/'));
+            const h = new URLSearchParams(u.hash.replace(/^#/, ''));
+            const err = h.get('error_description') || u.searchParams.get('error_description');
+            if (err) throw new Error(err.replace(/\+/g, ' '));
+            const code = u.searchParams.get('code');
+            if (code) {
+                const { error } = await cloudClient.auth.exchangeCodeForSession(code);
+                if (error) throw error;
+            } else if (h.get('access_token')) {
+                const { error } = await cloudClient.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') });
+                if (error) throw error;
+            }
+            location.reload();
+        } catch (e) {
+            console.warn('Gmail sign-in in the app failed:', e);
+            if (typeof floatFailAt === 'function') floatFailAt('Gmail sign-in failed: ' + ((e && e.message) || 'please try again'));
+        }
+    });
+})();

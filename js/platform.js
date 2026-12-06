@@ -5,8 +5,10 @@
 // In the app, top-ups go through Google Play Billing (play-billing.js) and rewarded ads through AdMob (rewarded-ad.js).
 // ==========================================
 const ANDROID_PACKAGE = 'com.runethread.game'; // must match packageId in the Bubblewrap twa-manifest.json
+// The Capacitor app (android-cap/) runs the game in its own WebView: its browser identity ends with "RuneThreadApp/<version>"
+const IS_CAP_APP = /RuneThreadApp\/\d+/.test(navigator.userAgent);
 const IS_ANDROID_APP = (function () {
-    const fromUrl = /[?&]src=android(&|$)/.test(location.search)
+    const fromUrl = IS_CAP_APP || /[?&]src=android(&|$)/.test(location.search)
         || (document.referrer || '').indexOf('android-app://' + ANDROID_PACKAGE) === 0;
     try {
         if (fromUrl) sessionStorage.setItem('rt_android_app', '1');
@@ -28,4 +30,10 @@ if (IS_ANDROID_APP) {
 if (IS_ANDROID_APP) {
     const tc = document.querySelector('meta[name="theme-color"]');
     if (tc) tc.content = '#050a14';
+}
+
+// The Capacitor app's native parts (android-cap/): window.Capacitor.Plugins (RuneThread, App, Browser), or null
+function rtNative() {
+    const C = window.Capacitor;
+    return IS_CAP_APP && C && C.Plugins ? C.Plugins : null;
 }

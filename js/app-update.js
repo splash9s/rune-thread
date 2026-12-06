@@ -17,6 +17,8 @@
 
     // The app version, kept for the tab's session (a reload or a link can drop the query, like the src=android flag)
     function appVersion() {
+        const ua = /RuneThreadApp\/(\d+)/.exec(navigator.userAgent); // the Capacitor app (version 9 and later)
+        if (ua) return Number(ua[1]);
         const m = /[?&]av=(\d+)/.exec(location.search);
         try {
             if (m) sessionStorage.setItem('rt_app_version', m[1]);
@@ -28,6 +30,8 @@
     }
 
     function openPlay() {
+        // The Capacitor app's WebView opens market:// links in the Play Store; Chrome needs the intent:// form
+        if (typeof IS_CAP_APP !== 'undefined' && IS_CAP_APP) { location.href = 'market://details?id=' + ANDROID_PACKAGE; return; }
         try { location.href = PLAY_INTENT; } catch (e) { window.open(PLAY_URL, '_blank'); }
     }
 

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start screen before the game loads: the game's dark color -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#050A14" /></shape>

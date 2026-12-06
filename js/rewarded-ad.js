@@ -77,8 +77,17 @@ function playAndroidRewardedAd(slot, seconds, onTick, onDone, onFail) {
             failed('The ad could not open');
         }
     }, 1000);
+    // Capacitor app: the app's plugin opens the same ad screen and answers when the player is back
+    const nat = typeof rtNative === 'function' ? rtNative() : null;
+    if (nat && nat.RuneThread) {
+        hidden = true;
+        nat.RuneThread.showRewarded({ slot, nonce, uid })
+            .then(() => { if (!returnedAt) returnedAt = Date.now(); })
+            .catch(() => { if (!stopped) { stop(); failed('The ad could not open'); } });
+        return stop;
+    }
     // Must run inside the player's tap, so it stays synchronous
-    const q = 'slot=' + encodeURIComponent(slot) + '&nonce=' + encodeURIComponent(nonce) + '&uid=' + encodeURIComponent(uid);
+    const q ='slot=' + encodeURIComponent(slot) + '&nonce=' + encodeURIComponent(nonce) + '&uid=' + encodeURIComponent(uid);
     location.href = 'intent://rewarded?' + q + '#Intent;scheme=runethread;package=' + ANDROID_PACKAGE + ';end';
     return stop;
 }

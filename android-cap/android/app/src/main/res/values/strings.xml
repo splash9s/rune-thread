@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rune Thread</string>
+    <string name="title_activity_main">Rune Thread</string>
+    <string name="package_name">com.runethread.game</string>
+    <string name="custom_url_scheme">com.runethread.game</string>
+</resources>
