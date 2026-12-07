@@ -165,7 +165,9 @@ async function cloudSignInGmail() {
     try {
         const g = cloudGoogleUseBrowser ? null : await cloudAppGoogleToken();
         if (g) {
-            if (g.cancelled) { cloudGoogleCancelled(g); return true; }
+            if (g.cancelled && !cloudGoogleRefused(g)) { cloudGoogleCancelled(g); return true; }
+        }
+        if (g && !g.cancelled) {
             cloudBusy('Signing in...');
             const { error } = await cloudClient.auth.signInWithIdToken({ provider: 'google', token: g.idToken, nonce: g.nonce });
             if (error) throw error;
@@ -385,7 +387,9 @@ async function cloudBindGmail() {
     try {
         const g = cloudGoogleUseBrowser ? null : await cloudAppGoogleToken();
         if (g) {
-            if (g.cancelled) { cloudGoogleCancelled(g); return { sent: true }; }
+            if (g.cancelled && !cloudGoogleRefused(g)) { cloudGoogleCancelled(g); return { sent: true }; }
+        }
+        if (g && !g.cancelled) {
             cloudBusy('Linking Gmail...');
             await cloudAppLinkIdToken(g);
             location.reload(); // back as the same player, now linked
@@ -532,6 +536,13 @@ async function cloudAppGoogleToken() {
 // closes by itself, e.g. while a new signing key is not accepted yet). The next tap signs in through the browser
 // instead (app-login.html brings it back), so a refused sheet never blocks sign-in.
 let cloudGoogleUseBrowser = false;
+// Google refused this app's key ("[16] Account reauth failed"): no point asking the player to tap again, the browser
+// sign-in starts at once (and is used for the rest of this visit)
+function cloudGoogleRefused(g) {
+    if (!g || !/\[16\]|reauth/i.test(g.reason || '') || !cloudAppOAuth()) return false;
+    cloudGoogleUseBrowser = true;
+    return true;
+}
 function cloudGoogleCancelled(g) {
     if (!cloudAppOAuth()) return;
     cloudGoogleUseBrowser = true;
