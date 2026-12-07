@@ -163,9 +163,9 @@ async function cloudSignInAnonymous() {
 async function cloudSignInGmail() {
     if (!cloudInitClient()) return false;
     try {
-        const g = await cloudAppGoogleToken();
+        const g = cloudGoogleUseBrowser ? null : await cloudAppGoogleToken();
         if (g) {
-            if (g.cancelled) return true;
+            if (g.cancelled) { cloudGoogleCancelled(g); return true; }
             cloudBusy('Signing in...');
             const { error } = await cloudClient.auth.signInWithIdToken({ provider: 'google', token: g.idToken, nonce: g.nonce });
             if (error) throw error;
@@ -383,9 +383,9 @@ async function cloudBindGmail() {
     if (!user) return { error: 'Cloud save is not signed in on this browser.' };
     if (!user.is_anonymous) return { error: 'This account is already linked.' };
     try {
-        const g = await cloudAppGoogleToken();
+        const g = cloudGoogleUseBrowser ? null : await cloudAppGoogleToken();
         if (g) {
-            if (g.cancelled) return { sent: true };
+            if (g.cancelled) { cloudGoogleCancelled(g); return { sent: true }; }
             cloudBusy('Linking Gmail...');
             await cloudAppLinkIdToken(g);
             location.reload(); // back as the same player, now linked
@@ -520,13 +520,23 @@ async function cloudAppGoogleToken() {
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
     try {
         const r = await n.RuneThread.googleSignIn({ clientId: GOOGLE_WEB_CLIENT_ID, nonce: hash });
-        if (r && r.cancelled) return { cancelled: true };
+        if (r && r.cancelled) return { cancelled: true, reason: r.reason || '' };
         if (!r || !r.idToken) throw new Error('no Google token');
         return { idToken: r.idToken, nonce: raw };
     } catch (e) {
         if ((e && e.code === 'UNIMPLEMENTED') || /not implemented/i.test((e && e.message) || '')) return null;
         throw e;
     }
+}
+// Google's account sheet closed without a token: the player cancelled, or Google refused this app (then the sheet
+// closes by itself, e.g. while a new signing key is not accepted yet). The next tap signs in through the browser
+// instead (app-login.html brings it back), so a refused sheet never blocks sign-in.
+let cloudGoogleUseBrowser = false;
+function cloudGoogleCancelled(g) {
+    if (!cloudAppOAuth()) return;
+    cloudGoogleUseBrowser = true;
+    const why = g && g.reason ? ' (' + g.reason + ')' : '';
+    if (typeof floatFailAt === 'function') floatFailAt('Gmail sign-in did not finish' + why + '. Tap Gmail again to sign in with the browser.');
 }
 // Full-screen "Signing in..." with a spinner while the app signs in and reloads (null removes it)
 function cloudBusy(text) {

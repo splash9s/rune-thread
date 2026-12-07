@@ -1,5 +1,7 @@
 package com.runethread.game;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
@@ -7,6 +9,8 @@ import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -37,6 +41,16 @@ public class MainActivity extends BridgeActivity {
             wv.setBackgroundColor(0xFF050A14);
         }
         hideBars();
+        askNotifications();
+    }
+
+    // Android 13+: ask once for the every-other-day reminder (Reminder.java). Android shows the question at most twice in all.
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        if (getPreferences(MODE_PRIVATE).getBoolean("askedNotes", false)) return;
+        getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotes", true).apply();
+        ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.POST_NOTIFICATIONS }, 7);
     }
 
     private void hideBars() {
@@ -56,5 +70,12 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         hideBars();
+        Reminder.clear(this); // in the game: no reminder needed
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        Reminder.schedule(this); // left the game: remind in 2 days
     }
 }

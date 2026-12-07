@@ -53,7 +53,7 @@ import java.util.Map;
 
 // The game's link to the phone (window.Capacitor.Plugins.RuneThread in the page):
 //   showRewarded({slot, nonce, uid}) -> {earned}: plays one AdMob rewarded ad (loaded ahead, so it shows at once).
-//   googleSignIn({clientId, nonce}) -> {idToken} | {cancelled: true}: Gmail sign-in with Google's account sheet.
+//   googleSignIn({clientId, nonce}) -> {idToken} | {cancelled: true, reason?}: Gmail sign-in with Google's account sheet.
 //   billingPrices({skus}) -> {items: [{id, price}]}: Google Play prices in the player's currency.
 //   billingBuy({sku, accountId}) -> {purchaseToken} | {cancelled: true} | {pending: true}: Google Play's purchase sheet.
 //   billingPurchases() -> {items: [{sku, purchaseToken}]}: paid purchases not consumed yet.
@@ -192,6 +192,7 @@ public class RuneThreadPlugin extends Plugin implements PurchasesUpdatedListener
                     if (e instanceof GetCredentialCancellationException) {
                         JSObject r = new JSObject();
                         r.put("cancelled", true);
+                        if (e.getMessage() != null) r.put("reason", e.getMessage()); // e.g. Google refused this app's key: shown by js/cloud.js
                         call.resolve(r);
                     } else {
                         call.reject(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
