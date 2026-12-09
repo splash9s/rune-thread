@@ -1007,7 +1007,7 @@ function spawnStageMonsters() {
     setMusicTrack(isBossStage() ? 'boss' : 'battle');
     // Stasis Rune: the player is stunned for 5 seconds at the start of every stage
     if (runeN('turnStun') > 0) stasisAtkPct += 15; // stacks every stage and lasts for the whole map (reset in resetMapRunes)
-    if (runeN('turnStun') > 0) { playerStunUntil = Date.now() + 5000; logMessage('[Stasis] You are stunned for 5 seconds', 'winlose'); }
+    if (runeN('turnStun') > 0) { playerStunUntil = Date.now() + 5000 / combatSpeedMult(); logMessage('[Stasis] You are stunned for 5 seconds', 'winlose'); }
     playerTimedDebuffs = {};
     playerAspdToggle = false;
     const derived = getDerivedStats();
@@ -1602,7 +1602,7 @@ function tankStunPlayer(m) {
     const raw = Math.round(1000 * Math.max(0, 1 - vit / 70));
     if (raw <= 0) return;
     const ms = Math.max(2000, raw); // a player stun always lasts at least 2 seconds
-    playerStunUntil = Math.max(playerStunUntil, Date.now() + ms);
+    playerStunUntil = Math.max(playerStunUntil, Date.now() + ms / combatSpeedMult()); // battle speed shortens it
     setTimeout(() => showCombatText('#combat-player-sprite', 'STUNNED', 'stun'), 0);
     logMessage(`[Stun] ${m.name} stuns you for ${(ms / 1000).toFixed(2)} seconds!`, 'winlose');
     if (typeof showBossBalloon === 'function') showBossBalloon('Stunned!');
@@ -1758,7 +1758,7 @@ function raiseFallenMonster(m) {
     if (typeof showBossBalloon === 'function') showBossBalloon(`Raise Dead! ${t.name} rises`);
 }
 function stunPlayerFor(ms, m, label) {
-    playerStunUntil = Math.max(playerStunUntil, Date.now() + ms);
+    playerStunUntil = Math.max(playerStunUntil, Date.now() + ms / combatSpeedMult()); // battle speed shortens it
     setTimeout(() => showCombatText('#combat-player-sprite', 'STUNNED', 'stun'), 0);
     logMessage(`[Stun] ${m.name}'s ${label} stuns you for ${(ms / 1000).toFixed(1)} seconds!`, 'winlose');
     if (typeof showBossBalloon === 'function') showBossBalloon(`${label}! Stunned (${(ms / 1000).toFixed(1)}s)`);
