@@ -6809,9 +6809,13 @@ function updateUI() {
             const iconLayer = has && !useVisual
                 ? `<div style="position:absolute; left:0; top:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; transform:scale(.8); pointer-events:none;">${itemIconHTML(gear)}</div>`
                 : '';
+            // Worn gear shows its tier as a coloured inner border, as in the inventory bag (scaled to the 77px slot)
+            const tierHex = has && slot !== 'potionSlot' && gear.rarity ? (RARITY_HEX[gear.rarity] || '#94a3b8') : '';
+            const tierFrame = tierHex ? `<span class="absolute pointer-events-none" style="left:4px; top:4px; right:4px; bottom:4px; border:2px solid ${tierHex}; border-radius:5px; box-shadow: inset 0 0 5px ${tierHex}66;"></span>` : '';
             return `<div data-eq="${slot}" ${slot === 'potionSlot' ? 'id="potion-slot-box"' : ''} ondragover="eqDragOver(event)" ondrop="eqDrop(event, '${slot}')" ${has ? `onclick="showEquippedDetail('${slot}')"` : ''} class="absolute w-[77px] h-[77px] ${has ? 'cursor-pointer hover:brightness-110' : 'opacity-50'}${window.invDetailKey === 'eq:' + slot ? ' inv-selected' : ''}" style="left:${x}px; top:${y}px;">
                 <img src="${src}" alt="" class="w-full h-full" style="object-fit:${has && !useVisual ? 'fill' : 'contain'};" onerror="this.onerror=null;this.src='${base}'">
                 ${iconLayer}
+                ${tierFrame}
                 ${slot === 'potionSlot' && has && gear.qty > 1 ? `<span class="absolute bottom-0 right-0.5 text-[10px] font-black leading-tight pointer-events-none" style="color:#fff !important; text-shadow:0 1px 2px #000, 0 0 3px #000;">x${gear.qty}</span>` : ''}
             </div>`;
         };
