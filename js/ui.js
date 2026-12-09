@@ -2954,6 +2954,7 @@ function showArmoryItemDetail(itemIndex) {
         source: itemSourceHTML(template),
         name: title,
         meta: `Shop · ${template.slot || 'Gear'} · Requires Lv ${template.levelReq || 1}`,
+        tier: template.rarity, // name and icon frame use the gear tier colour
         stats: ddStatRows(template.stats),
         primary: `<button onclick="buyArmoryFromDetail(${itemIndex})" class="dd-btn primary">Buy ${price} Gold</button>`
     });
@@ -4664,6 +4665,7 @@ function showResultItemDetail(index) {
         source: itemSourceHTML(item),
         name: title,
         meta: `${kind} · ${rarity ? rarity.name : ''}${isEquip ? ` · Requires Lv ${item.levelReq || 1}` : ''}`,
+        tier: item.rarity, // name and icon frame use the gear tier colour
         stats: isPotion ? `<span>Restores ${potionHealText(item)} · Qty ${item.qty || 1}</span>` : '',
         compare: isEquip && !NO_GEAR_SLOTS.includes(item.slot) ? compareHTML(item, equippedForCompare(item)) : '',
         lore: !isEquip ? (item.lore || item.desc || '') : '',
@@ -4821,6 +4823,9 @@ function ddFill(panel, o) {
     const rowStyle = o.rowRight ? `grid-template-columns:repeat(${n},64px); justify-content:end;` : `grid-template-columns:repeat(${n},minmax(0,1fr))`;
     const row = n ? `<div class="dd-row" style="${rowStyle}">${o.secondary.join('')}</div>` : '';
     panel.scrollTop = 0;
+    // Gear tier colour for the name and the icon frame (CSS --dd-tier); orange when the item has no tier
+    const tierHex = typeof RARITY_HEX !== 'undefined' && RARITY_HEX[o.tier];
+    if (tierHex) panel.style.setProperty('--dd-tier', tierHex); else panel.style.removeProperty('--dd-tier');
     panel.innerHTML = `
         <button id="inv-detail-close" onclick="${o.close}" class="dd-close" aria-label="Close">✕</button>
         <div class="dd-head">
@@ -4883,6 +4888,7 @@ function showItemDetail(index, refresh = false) {
         source: itemSourceHTML(item),
         name: title,
         meta: `${kind} · ${rarity ? rarity.name : ''}${isEquip && item.slot !== 'pet' ? ` · Requires Lv ${item.levelReq || 1}` : ''}`,
+        tier: item.rarity, // name and icon frame use the gear tier colour
         stats: isPotion ? `<span>Restores ${potionHealText(item)} · Qty ${item.qty || 1}</span>` : (item.slot === 'pet' ? ddStatRows(item.stats) : costumeAllStatRow(item)),
         compare: isEquip && (!NO_GEAR_SLOTS.includes(item.slot) || item.slot === 'pet') ? compareHTML(item, equippedForCompare(item)) : '', // pets compare with the worn pet
         lore: !isEquip ? (item.lore || item.desc || '') : '',
@@ -4925,6 +4931,7 @@ function showEquippedDetail(slot, refresh = false) {
         source: itemSourceHTML(item),
         name: title,
         meta: `Equipped · ${slot}${rarity ? ` · ${rarity.name}` : ''}${item.levelReq ? ` · Requires Lv ${item.levelReq}` : ''}`,
+        tier: item.rarity, // name and icon frame use the gear tier colour
         stats: isPotion ? `<span>Restores ${potionHealText(item)} · Qty ${item.qty || 1}</span>` : ddStatRows(item.stats),
         extra: extra.join(''),
         primary: `<button onclick="${unequip}" class="dd-btn primary">Unequip</button>`,
@@ -6272,6 +6279,7 @@ function showMailItemDetail(mailId, idx, refresh = false) {
         source: itemSourceHTML(item),
         name: title,
         meta: `${kind} · ${rarity ? rarity.name : ''}${isEquip ? ` · Requires Lv ${item.levelReq || 1}` : ''}`,
+        tier: item.rarity, // name and icon frame use the gear tier colour
         stats: isPotion ? `<span>Restores ${potionHealText(item)} · Qty ${item.qty || 1}</span>` : '',
         compare: isEquip && !NO_GEAR_SLOTS.includes(item.slot) ? compareHTML(item, equippedForCompare(item)) : '',
         lore: !isEquip ? (item.lore || item.desc || '') : '',
@@ -7884,6 +7892,7 @@ function stashShowDetail(src, idx, byHover = false) {
         source: itemSourceHTML(item),
         name: title,
         meta: `${kind}${rarity ? ' · ' + rarity.name : ''}${isEquip ? ` · Requires Lv ${item.levelReq || 1}` : ''}`,
+        tier: item.rarity, // name and icon frame use the gear tier colour
         // Same layout as the shop item detail: item stats only, no compare
         stats: isEquip ? ddStatRows(item.stats) : (isPotion ? `<span>Restores ${potionHealText(item)} · Qty ${item.qty || 1}</span>` : ((item.qty || 1) > 1 ? `<span>Qty ${item.qty}</span>` : '')),
         primary: btn
