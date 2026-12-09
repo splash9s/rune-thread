@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s24'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s25'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -104,8 +104,8 @@
         .skill-node.is-hub { cursor: default; pointer-events: none; }
         #skill-paths { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; pointer-events: none; overflow: visible; }
         #skill-paths .skill-path { stroke: rgba(245, 225, 175, .5); stroke-width: 7; stroke-linecap: round; }
-        #skill-paths .skill-path-open { stroke: #fcd34d; stroke-width: 9; stroke-linecap: round; opacity: .9; filter: url(#skill-glow); }
-        #skill-paths .skill-path-lit { stroke: #8ff0ff; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 26 16; animation: skillFlow 1.1s linear infinite; filter: url(#skill-glow); }
+        #skill-paths .skill-path-open { stroke: rgba(245, 225, 175, .5); stroke-width: 7; stroke-linecap: round; }
+        #skill-paths .skill-path-lit { stroke: #fcd34d; stroke-width: 9; stroke-linecap: round; opacity: .9; filter: url(#skill-glow); }
         /* Pet daily find window (js/pet-finds.js) */
         .pet-find { display: flex; flex-direction: column; gap: 14px; text-align: left; }
         .pet-find .pf-story { margin: 0; font-size: 17px; line-height: 1.5; color: #e9e2cf; }
