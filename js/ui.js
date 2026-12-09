@@ -1869,7 +1869,8 @@ function ice3dArt() {
     const feet = [500, 790], monsterFeet = [[820, 790], [960, 780], [1150, 775], [1350, 775], [1550, 780], [1740, 785]];
     return {
         bg: ['assets/combat/ice3d/sky.webp'],
-        base: ['assets/combat/ice3d/base.webp'],
+        base: ['assets/combat/ice3d/base.webp', 'assets/combat/ice3d/base2.webp', 'assets/combat/ice3d/base3.webp'],
+        baseDy: [0, 0, 0], // ground sets 2 and 3: how much lower (px) the fighters stand
         fg: ['assets/combat/ice3d/forest.webp'],
         layouts: { 'ice3d': flatLayout(feet, monsterFeet) }
     };
@@ -1881,7 +1882,8 @@ function wind3dArt() {
     const feet = [500, 697], monsterFeet = [[820, 697], [960, 687], [1150, 682], [1350, 682], [1550, 687], [1740, 692]];
     return {
         bg: ['assets/combat/wind3d/sky.webp'],
-        base: ['assets/combat/wind3d/base.webp'],
+        base: ['assets/combat/wind3d/base.webp', 'assets/combat/wind3d/base2.webp', 'assets/combat/wind3d/base3.webp'],
+        baseDy: [0, 40, 40], // ground sets 2 and 3: how much lower (px) the fighters stand
         fg: ['assets/combat/wind3d/forest.webp'],
         layouts: { 'wind3d': flatLayout(feet, monsterFeet) }
     };
@@ -1901,7 +1903,8 @@ function earth3dArt() {
     const feet = [500, 740], monsterFeet = [[820, 740], [960, 730], [1150, 725], [1350, 725], [1550, 730], [1740, 735]];
     return {
         bg: ['assets/combat/earth3d/sky.webp'],
-        base: ['assets/combat/earth3d/base.webp'],
+        base: ['assets/combat/earth3d/base.webp', 'assets/combat/earth3d/base2.webp', 'assets/combat/earth3d/base3.webp'],
+        baseDy: [0, 0, 0], // ground sets 2 and 3: how much lower (px) the fighters stand
         fg: ['assets/combat/earth3d/forest.webp'],
         layouts: { 'earth3d': flatLayout(feet, monsterFeet) }
     };
@@ -1912,7 +1915,8 @@ function fire3dArt() {
     const feet = [500, 690], monsterFeet = [[820, 690], [960, 680], [1150, 675], [1350, 675], [1550, 680], [1740, 685]];
     return {
         bg: ['assets/combat/fire3d/sky.webp'],
-        base: ['assets/combat/fire3d/base.webp'],
+        base: ['assets/combat/fire3d/base.webp', 'assets/combat/fire3d/base2.webp', 'assets/combat/fire3d/base3.webp'],
+        baseDy: [0, 50, 30], // ground sets 2 and 3: how much lower (px) the fighters stand
         fg: ['assets/combat/fire3d/forest.webp'],
         layouts: { 'fire3d': flatLayout(feet, monsterFeet) }
     };
@@ -1939,6 +1943,22 @@ function towerFgForFloor(f) {
     if (f <= 6) return 'assets/combat/castle/mg1_q90.webp';
     if (f <= 15) return 'assets/combat/castle/mg2_q90.webp';
     return 'assets/combat/castle/mg3_q90.webp';
+}
+// Campaign ground sets: the map level picks the path's base layer. Lv 1 -> set 1, Lv 10 -> set 2, Lv 20 -> set 3,
+// Lv 30 -> set 1 again, and so on. Other modes (events, daily, endless) use set 1.
+function combatBaseSetIndex() {
+    if (typeof currentMode === 'undefined' || currentMode !== 'campaign') return 0;
+    const lv = (typeof activeMap !== 'undefined' && activeMap && activeMap.levelReq) || 1;
+    return Math.floor(lv / 10) % 3;
+}
+// The same layout with every stand point moved down by dy px
+function shiftLayout(l, dy) {
+    if (!dy) return l;
+    return {
+        player: { ...l.player, y: l.player.y + dy, top: l.player.top + dy },
+        hud: { ...l.hud, top: l.hud.top + dy },
+        monsters: l.monsters.map(([x, y]) => [x, y + dy])
+    };
 }
 const COMBAT_ART = {
     earth: EARTH_ART_MODE === '3d' ? earth3dArt() : EARTH_ART_MODE === 'e1' ? earthNewArt() : flatArt('earth', [500, 650], [[800, 680], [950, 680], [1150, 670], [1350, 670], [1550, 670], [1750, 650]]),
@@ -2133,7 +2153,8 @@ async function changeEarthLayers() {
     const towerArt = currentMode === 'tower';
     const bossFg = !towerArt && artKey === 'earth' && isBossStage();
     const nextBg = towerArt ? TOWER_ART.bg : pick(art.bg);
-    const nextBase = towerArt ? TOWER_ART.base : pick(art.base);
+    const baseSet = art.baseDy ? combatBaseSetIndex() % art.base.length : -1;
+    const nextBase = towerArt ? TOWER_ART.base : baseSet >= 0 ? art.base[baseSet] : pick(art.base);
     const nextFg = towerArt ? towerFgForFloor(currentStage) : (pick(bossFg ? [EARTH_BOSS_FG] : fgList) || null);
     await Promise.all([nextBg, nextBase, nextFg].filter(Boolean).map(preloadCombatImage));
     if (token !== earthLayerToken) return; // a newer stage has started
@@ -2200,7 +2221,7 @@ async function changeEarthLayers() {
     if (is3d) [bg, fg].forEach(el => { el.classList.remove('earth3d-pan'); void el.offsetWidth; el.classList.add('earth3d-pan'); });
     else [bg, fg].forEach(el => el.classList.remove('earth3d-pan'));
     const layoutKey = Object.keys(art.layouts).find(k => nextBase.includes(k) || nextBg.includes(k));
-    const layout = towerArt ? towerLayout() : (layoutKey ? art.layouts[layoutKey] : null);
+    const layout = towerArt ? towerLayout() : (layoutKey ? shiftLayout(art.layouts[layoutKey], baseSet > 0 ? art.baseDy[baseSet] : 0) : null);
     combatPlayerAnchor = layout ? layout.player : { x: 515.5, y: 871, left: 464, top: 657 };
     combatShadowLift = /(windbase|icebase|firebase)/.test(nextBase) ? 50 : 0;
     combatEarthMonsterPos = layout ? layout.monsters : null;
