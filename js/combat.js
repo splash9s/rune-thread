@@ -1007,7 +1007,7 @@ function spawnStageMonsters() {
     setMusicTrack(isBossStage() ? 'boss' : 'battle');
     // Stasis Rune: the player is stunned for 5 seconds at the start of every stage
     if (runeN('turnStun') > 0) stasisAtkPct += 15; // stacks every stage and lasts for the whole map (reset in resetMapRunes)
-    if (runeN('turnStun') > 0) { playerStunUntil = Date.now() + 5000 / combatSpeedMult(); logMessage('[Stasis] You are stunned for 5 seconds', 'winlose'); }
+    if (runeN('turnStun') > 0) { const ms = 5000 / combatSpeedMult(); playerStunUntil = Date.now() + ms; logMessage(`[Stasis] You are stunned for ${(ms / 1000).toFixed(1)} seconds`, 'winlose'); } // battle speed shortens it
     playerTimedDebuffs = {};
     playerAspdToggle = false;
     const derived = getDerivedStats();
