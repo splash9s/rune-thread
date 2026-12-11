@@ -102,12 +102,18 @@ const SKILL_EFFECT_TEXT = {
     lowHpDmgPct: v => `Damage vs enemies below 50% HP +${v}%`, aspd: v => `ASPD +${v}`, fleePct: v => `FLEE +${v}`,
     hpPct: v => `Max HP +${v}%`, defPct: v => `DEF +${v}%`, armorPct: v => `Max armor +${v}%`, dmgReducePct: v => `Damage taken -${v}%`,
     boltDmgPct: v => `Bolt damage +${v}%`,
-    boltFire: v => `Fire bolt chance +${v}%`, boltWater: v => `Ice bolt chance +${v}%`, boltWind: v => `Wind bolt chance +${v}%`, boltEarth: v => `Earth bolt chance +${v}%`
+    boltFire: v => `Fire bolt chance +${v}%`, boltWater: v => `Ice bolt chance +${v}%`, boltWind: v => `Wind bolt chance +${v}%`, boltEarth: v => `Earth bolt chance +${v}%`,
+    // Build nodes (they work without the matching rune)
+    thornPct: v => `Melee attackers take ${v}% of their hit back`, reflectDefPct: v => `Every hit you take reflects ${v}% of your DEF`,
+    hpStrikePct: v => `Each hit deals +${v}% of your Max HP`, poisonPct: v => `Poison chance on hit +${v}%`, ignitePct: v => `Ignite chance on hit +${v}%`,
+    dotDmgPct: v => `Poison and ignite damage +${v}%`, jackpotPct: v => `Jackpot chance +${v}% (5x damage)`
 };
 // Short form shown under a node on the map (the detail panel shows the full text)
 const SKILL_EFFECT_SHORT = {
     critDmgPct: v => `Crit DMG +${v}%`, bossDmgPct: v => `Boss DMG +${v}%`, lowHpDmgPct: v => `Low-HP DMG +${v}%`, dmgReducePct: v => `DMG taken -${v}%`,
-    boltFire: v => `Fire bolt +${v}%`, boltWater: v => `Ice bolt +${v}%`, boltWind: v => `Wind bolt +${v}%`, boltEarth: v => `Earth bolt +${v}%`
+    boltFire: v => `Fire bolt +${v}%`, boltWater: v => `Ice bolt +${v}%`, boltWind: v => `Wind bolt +${v}%`, boltEarth: v => `Earth bolt +${v}%`,
+    thornPct: v => `Thorns +${v}%`, reflectDefPct: v => `Spiked hide +${v}%`, hpStrikePct: v => `HP strike +${v}%`,
+    poisonPct: v => `Poison +${v}%`, ignitePct: v => `Ignite +${v}%`, dotDmgPct: v => `Toxin DMG +${v}%`, jackpotPct: v => `Jackpot +${v}%`
 };
 const SKILL_BRANCHES = [
     { key: 'ber', name: 'Berserker', dir: 'up', color: '#f87171',
@@ -116,17 +122,17 @@ const SKILL_BRANCHES = [
         [['str', 1], ['atkPct', 1], ['luk', 1]],
         [['str', 1], ['critPct', 1], ['atkPct', 1], ['luk', 1]],
         [['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['luk', 1], ['critPct', 1], ['str', 1]],
-        [['critDmgPct', 3], ['str', 1], ['bossDmgPct', 2], ['luk', 1], ['atkPct', 1], ['critPct', 1]],
-        [['lowHpDmgPct', 3], ['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['luk', 1], ['str', 1]]
+        [['critDmgPct', 3], ['str', 1], ['bossDmgPct', 2], ['jackpotPct', 1], ['atkPct', 1], ['critPct', 1]],
+        [['lowHpDmgPct', 3], ['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['jackpotPct', 1], ['str', 1]]
       ] },
     { key: 'sko', name: 'Skofnung', dir: 'left', color: '#7dd3fc',
       cap: { name: 'Skofnung', eff: 'skofnungEcho', val: 50, text: 'Critical hits strike a second time for 50% damage.' },
       tiers: [
         [['dex', 1], ['agi', 1], ['aspd', 1]],
         [['dex', 1], ['critPct', 1], ['agi', 1], ['fleePct', 1]],
-        [['dex', 1], ['agi', 1], ['critDmgPct', 3], ['dex', 1], ['fleePct', 1], ['atkPct', 1]],
-        [['agi', 1], ['dex', 1], ['aspd', 1], ['critPct', 1], ['agi', 1], ['fleePct', 1]],
-        [['dex', 1], ['critDmgPct', 3], ['agi', 1], ['dex', 1], ['atkPct', 1], ['critPct', 1]]
+        [['dex', 1], ['agi', 1], ['critDmgPct', 3], ['poisonPct', 3], ['fleePct', 1], ['atkPct', 1]],
+        [['agi', 1], ['dotDmgPct', 10], ['aspd', 1], ['critPct', 1], ['ignitePct', 3], ['fleePct', 1]],
+        [['dex', 1], ['critDmgPct', 3], ['ignitePct', 3], ['poisonPct', 3], ['atkPct', 1], ['critPct', 1]]
       ] },
     { key: 'arc', name: 'Arcane', dir: 'right', color: '#c4b5fd',
       cap: { name: 'Arcane Strike', eff: 'arcaneStrike', val: 10, text: 'Bolt chance +10% for every element. Each bolt still rolls its own chance.' },
@@ -142,9 +148,9 @@ const SKILL_BRANCHES = [
       tiers: [
         [['vit', 1], ['hpPct', 1], ['defPct', 1]],
         [['vit', 1], ['armorPct', 2], ['hpPct', 1], ['fleePct', 1]],
-        [['vit', 1], ['defPct', 1], ['hpPct', 1], ['dmgReducePct', 1], ['vit', 1], ['armorPct', 2]],
-        [['hpPct', 1], ['vit', 1], ['defPct', 1], ['armorPct', 2], ['dmgReducePct', 1], ['vit', 1]],
-        [['vit', 1], ['hpPct', 2], ['dmgReducePct', 1], ['defPct', 1], ['vit', 1], ['armorPct', 2]]
+        [['vit', 1], ['defPct', 1], ['hpPct', 1], ['dmgReducePct', 1], ['reflectDefPct', 5], ['armorPct', 2]],
+        [['hpPct', 1], ['hpStrikePct', 0.5], ['defPct', 1], ['armorPct', 2], ['dmgReducePct', 1], ['reflectDefPct', 5]],
+        [['hpStrikePct', 0.5], ['hpPct', 2], ['dmgReducePct', 1], ['defPct', 1], ['thornPct', 5], ['armorPct', 2]]
       ] }
 ];
 // Neighbouring branches: cross links on tiers 1 and 2 join the facing ends of their tiers.

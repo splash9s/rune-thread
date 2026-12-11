@@ -348,7 +348,7 @@ const RUNE_DEFS = {
     firstHitBonus: { name: "Stunning Strike Rune", rarity: 2, add: 50, desc: "First hit on each enemy: +50% damage", text: v => `First hit on each enemy: +${v}% damage` },
     randomHitCount: { name: "Chaos Rune", rarity: 4, add: 1, once: true, desc: "50% of attacks hit a random enemy. Each hit also deals 50% of ATK to the enemy directly behind", text: () => "50% of attacks hit a random enemy. Each hit also deals 50% of ATK to the enemy directly behind" },
     backstab: { name: "Backstab Rune", rarity: 2, add: 20, once: true, desc: "Each hit also deals 20% ATK damage to the enemy behind", text: v => `Each hit also deals ${v}% ATK damage to the enemy behind` },
-    thorn: { name: "Briar Thorn Rune", rarity: 1, add: 10, desc: "Reflect 10% of melee damage", text: v => `Reflect ${v}% of melee damage` },
+    thorn: { name: "Briar Thorn Rune", rarity: 1, add: 10, build: 'thorn', desc: "Reflect 10% of melee damage", text: v => `Reflect ${v}% of melee damage` },
     critHeal: { name: "Critical Heal Rune", rarity: 2, add: 5, desc: "Crit restores 5% HP", text: v => `Crit restores ${v}% HP` },
     lifeline: { name: "Lifeline Rune", rarity: 4, add: 20, once: true, desc: "First hit each battle restores 20% Max HP", text: v => `First hit each battle restores ${v}% Max HP` },
     armorFirstHit: { name: "Ironclad Opening Rune", rarity: 2, add: 20, once: true, desc: "First hit each battle restores 20% armor", text: v => `First hit each battle restores ${v}% armor` },
@@ -357,7 +357,7 @@ const RUNE_DEFS = {
     alwaysCritFirst: { name: "Assassination Rune", rarity: 3, flag: true, desc: "First hit each battle is a crit", text: () => "First hit each battle is a crit" },
     vampire: { name: "Vampire Rune", rarity: 5, add: 15, desc: "Heal 15% of normal and critical attack damage", text: v => `Heal ${v}% of normal and critical attack damage` },
     babyVampire: { name: "Baby Vampire Rune", rarity: 4, add: 5, desc: "Heal 5% of normal and critical attack damage", text: v => `Heal ${v}% of normal and critical attack damage` },
-    tenfold: { name: "Dragon's Gamble Rune", rarity: 3, flag: true, desc: "5% chance to deal 10x damage", text: () => "5% chance to deal 10x damage" },
+    tenfold: { name: "Dragon's Gamble Rune", rarity: 3, flag: true, build: 'luck', desc: "5% chance to deal 10x damage", text: () => "5% chance to deal 10x damage" },
     instantKill: { name: "Death Whisper Rune", rarity: 2, flag: true, desc: "1% chance to instantly kill a normal monster", text: () => "1% chance to instantly kill a normal monster" },
     divineLight: { name: "Divine Light Rune", rarity: 3, add: 100, once: true, desc: "Every 3rd attack: +100% damage", text: v => `Every 3rd attack: +${v}% damage` },
     momentum: { name: "Crit Storm Rune", rarity: 2, add: 20, once: true, desc: "3 crits in a row restore 20% HP", text: v => `3 crits in a row restore ${v}% HP` },
@@ -410,6 +410,23 @@ const RUNE_DEFS = {
     critSplash: { name: "Critical Splash Rune", rarity: 2, flag: true, desc: "Crit: 20% of its damage to a random enemy", text: () => "Crit: 20% of its damage to a random enemy" },
     chainStrike: { name: "Chain Strike Rune", rarity: 2, add: 1, disabled: true, desc: "First attack also hits the next enemy", text: () => "First attack also hits the next enemy" },
     sharedDamage: { name: "Shared Pain Rune", rarity: 3, flag: true, desc: "Attacks split damage among all enemies", text: () => "Attacks split damage among all enemies" },
+    // ---- Build runes (build: tag). Owning 2 runes of one build doubles how often that build's runes are offered. ----
+    // Thorn Guardian: deals damage when hit, scales with DEF
+    spikedShell: { name: "Spiked Shell Rune", rarity: 3, add: 40, once: true, build: 'thorn', desc: "Every hit you take reflects 40% of your DEF as damage", text: v => `Every hit you take reflects ${v}% of your DEF as damage` },
+    retaliation: { name: "Retaliation Rune", rarity: 4, flag: true, build: 'thorn', desc: "Every 5th hit you take: strike back for 100% ATK + 100% DEF", text: () => "Every 5th hit you take: strike back for 100% ATK + 100% DEF" },
+    brambleHeart: { name: "Bramble Heart Rune", rarity: 2, add: 20, once: true, build: 'thorn', desc: "Heal 20% of the damage you reflect", text: v => `Heal ${v}% of the damage you reflect` },
+    // Juggernaut: deals damage from Max HP
+    titanStrike: { name: "Titan Strike Rune", rarity: 2, add: 3, build: 'jugg', desc: "Each hit deals +3% of your Max HP as bonus damage", text: v => `Each hit deals +${v}% of your Max HP as bonus damage` },
+    titanPulse: { name: "Titan's Pulse Rune", rarity: 3, add: 10, once: true, build: 'jugg', desc: "Every 4th attack: 10% of your Max HP as damage to all enemies", text: v => `Every 4th attack: ${v}% of your Max HP as damage to all enemies` },
+    bloodPrice: { name: "Blood Price Rune", rarity: 4, flag: true, build: 'jugg', desc: "Each attack costs 2% of your current HP and deals 4x that as bonus damage", text: () => "Each attack costs 2% of your current HP and deals 4x that as bonus damage" },
+    // Rune Bleeder: poison and ignite deal a share of the hit that applied them, raised by DEX
+    venom: { name: "Venom Rune", rarity: 1, add: 20, build: 'bleed', desc: "20% on hit: poison (20% of the hit each turn for 4 turns; heals 50% less)", text: v => `${v}% on hit: poison (20% of the hit each turn for 4 turns; heals 50% less)` },
+    ember: { name: "Ember Rune", rarity: 1, add: 20, build: 'bleed', desc: "20% on hit: ignite (40% of the hit each turn for 2 turns; spreads on death)", text: v => `${v}% on hit: ignite (40% of the hit each turn for 2 turns; spreads on death)` },
+    festering: { name: "Festering Rune", rarity: 3, flag: true, build: 'bleed', desc: "+30% damage to poisoned or burning enemies", text: () => "+30% damage to poisoned or burning enemies" },
+    // Lucky Gambler: LUK drives big random hits
+    jackpot: { name: "Jackpot Rune", rarity: 3, flag: true, build: 'luck', desc: "Each hit: LUK/10 % chance (max 15%) to deal 5x damage", text: () => "Each hit: LUK/10 % chance (max 15%) to deal 5x damage" },
+    luckyCrit: { name: "Four-Leaf Rune", rarity: 2, flag: true, build: 'luck', desc: "Crit chance is rolled twice", text: () => "Crit chance is rolled twice" },
+    fortune: { name: "Fortune Rune", rarity: 2, flag: true, build: 'luck', desc: "Each crit gives 1 Fortune. At 5 Fortune your next hit deals 4x damage", text: () => "Each crit gives 1 Fortune. At 5 Fortune your next hit deals 4x damage" },
     phantomVeil: { name: "Phantom Veil Rune", rarity: 2, flag: true, disabled: true, desc: "Always dodge the first attack from each enemy", text: () => "Always dodge the first attack from each enemy" }
 };
 
@@ -435,16 +452,24 @@ function applyRune(id) {
     if (def.onApply) def.onApply();
 }
 
-// Weighted pick of n runes (no duplicates) from the pool, weighted by rune rarity
+// Offer weight: by rarity, doubled for a build the player already owns 2 or more runes of (a run settles into one build)
+function runeOfferWeight(id) {
+    const def = RUNE_DEFS[id];
+    const w = RUNE_RARITY_WEIGHT[def.rarity];
+    if (!def.build) return w;
+    const owned = (player.currentRunRunes || []).filter(r => RUNE_DEFS[r.id] && RUNE_DEFS[r.id].build === def.build).length;
+    return owned >= 2 ? w * 2 : w;
+}
+// Weighted pick of n runes (no duplicates) from the pool, weighted by rune rarity (and build, see runeOfferWeight)
 function pickWeightedRunes(pool, n) {
     const chosen = [];
     const rest = [...pool];
     while (chosen.length < n && rest.length > 0) {
-        const total = rest.reduce((s, id) => s + RUNE_RARITY_WEIGHT[RUNE_DEFS[id].rarity], 0);
+        const total = rest.reduce((s, id) => s + runeOfferWeight(id), 0);
         let r = Math.random() * total;
         let idx = 0;
         for (; idx < rest.length; idx++) {
-            r -= RUNE_RARITY_WEIGHT[RUNE_DEFS[rest[idx]].rarity];
+            r -= runeOfferWeight(rest[idx]);
             if (r < 0) break;
         }
         if (idx >= rest.length) idx = rest.length - 1;
@@ -1787,7 +1812,7 @@ function monsterAct(m, derived, position = 0) {
             startMonsterAttack(m, healDelay); // healing plays the attack animation
             const healSfx = monsterSfxOf(m);
             if (healSfx && healSfx.attack) setTimeout(() => playSfx(healSfx.attack), healDelay); // healer's heal sound, in step with the animation
-            const amount = Math.min(m.heal, wounded.maxHp - wounded.hp);
+            const amount = Math.min(Math.floor(m.heal * (wounded.ailments && wounded.ailments.poison ? 0.5 : 1)), wounded.maxHp - wounded.hp); // Venom: poisoned monsters heal 50% less
             wounded.hp += amount;
             logMessage(`[Heal] ${m.name} heals ${wounded.name} for ${amount} HP`, 'combat');
             return;
@@ -1842,17 +1867,86 @@ function monsterAct(m, derived, position = 0) {
             player.hp = getDerivedStats().maxHp;
             logMessage('[Last Resort] You took 10 hits in a row and are fully healed!', 'drop');
         }
-        if (!m.isRanged && runeN('thorn') > 0 && m.hp > 0) {
-            const reflect = Math.floor(eDmg * runeN('thorn') / 100);
-            if (reflect > 0) {
-                m.hp -= reflect;
-                logMessage(`[Thorn] Reflects ${reflect} damage to ${m.name}`, 'drop');
-            }
-        }
+        thornOnHitTaken(m, eDmg, derived);
     } else {
         onPlayerDodged(m, 'Evade');
     }
     tryMageSpellCast(m);
+}
+
+// Thorn Guardian: what happens to a monster whose hit lands on the hero
+//   Briar Thorn (+ Thorns nodes): melee attackers take a share of their own hit back
+//   Spiked Shell (+ Spiked Hide nodes): every attacker takes a share of the hero's DEF
+//   Retaliation: every 5th hit taken strikes back for ATK + DEF.  Bramble Heart: heals a share of all reflected damage
+let hitsTakenCount = 0;
+function thornOnHitTaken(m, eDmg, derived) {
+    if (!m || m.hp <= 0) return;
+    let reflected = 0;
+    const thornPct = runeN('thorn') + skillBonus('thornPct');
+    if (!m.isRanged && thornPct > 0) reflected += Math.floor(eDmg * thornPct / 100);
+    const shellPct = runeN('spikedShell') + skillBonus('reflectDefPct');
+    if (shellPct > 0) reflected += Math.floor(derived.def * shellPct / 100);
+    if (reflected > 0) {
+        m.hp -= reflected;
+        logMessage(`[Thorn] Reflects ${reflected} damage to ${m.name}`, 'drop');
+    }
+    hitsTakenCount++;
+    if (runeN('retaliation') > 0 && hitsTakenCount % 5 === 0 && m.hp > 0) {
+        const back = derived.atk + derived.def;
+        m.hp -= back;
+        reflected += back;
+        logMessage(`[Retaliation] You strike ${m.name} back for ${back} damage`, 'drop');
+    }
+    if (reflected > 0 && runeN('brambleHeart') > 0) healPlayer(Math.floor(reflected * runeN('brambleHeart') / 100), 'Bramble Heart');
+}
+// ---- Poison and ignite (Rune Bleeder) ----
+// A tick deals a share of the hit that applied it: poison 20% for 4 monster turns, ignite 40% for 2 turns.
+// DEX raises it (+1% per DEX) and so do the Toxin nodes. A new application keeps the stronger tick and refreshes the turns.
+const POISON_TICK_PCT = 20, POISON_TURNS = 4, IGNITE_TICK_PCT = 40, IGNITE_TURNS = 2;
+function heroStat(k) { return (typeof currentMode !== 'undefined' && currentMode === 'daily') ? 1 : (heroStatsWithSkills()[k] || 1); }
+function ailmentTickFor(hitDmg, pct) {
+    return Math.max(1, Math.floor(hitDmg * pct / 100 * (1 + heroStat('dex') / 100) * (1 + skillBonus('dotDmgPct') / 100)));
+}
+function applyAilment(m, kind, hitDmg) {
+    if (!m || m.hp <= 0 || hitDmg <= 0) return;
+    const pct = kind === 'poison' ? POISON_TICK_PCT : IGNITE_TICK_PCT;
+    const turns = kind === 'poison' ? POISON_TURNS : IGNITE_TURNS;
+    const dmg = ailmentTickFor(hitDmg, pct);
+    m.ailments = m.ailments || {};
+    const cur = m.ailments[kind];
+    m.ailments[kind] = { dmg: Math.max(dmg, cur ? cur.dmg : 0), turns };
+    if (!cur) logMessage(`[${kind === 'poison' ? 'Poison' : 'Ignite'}] ${m.name} is ${kind === 'poison' ? 'poisoned' : 'set on fire'} (${m.ailments[kind].dmg} per turn)`, 'drop');
+}
+// Ignite spreads: a burning monster that dies passes its fire (same tick, fresh turns) to the next living monster
+function spreadIgniteFromDead() {
+    monstersList.forEach(m => {
+        if (m.hp > 0 || !m.ailments || !m.ailments.ignite) return;
+        const fire = m.ailments.ignite;
+        delete m.ailments.ignite;
+        const next = getAliveMonsters().find(x => !(x.ailments && x.ailments.ignite));
+        if (next) {
+            next.ailments = next.ailments || {};
+            next.ailments.ignite = { dmg: fire.dmg, turns: IGNITE_TURNS };
+            logMessage(`[Ignite] The fire spreads to ${next.name}`, 'drop');
+        }
+    });
+}
+// Once per monster turn, before the monsters act
+function tickAilments() {
+    getAliveMonsters().forEach(m => {
+        const a = m.ailments;
+        if (!a) return;
+        [['poison', 'Poison', 'poison damage'], ['ignite', 'Ignite', 'fire damage']].forEach(([k, label, what]) => {
+            const e = a[k];
+            if (!e || m.hp <= 0) return;
+            m.hp -= e.dmg;
+            logMessage(`[${label}] ${m.name} takes ${e.dmg} ${what}`, 'combat');
+            const idx = monstersList.indexOf(m);
+            if (idx >= 0) setTimeout(() => showCombatText(`#monsters-lineup-container > div:nth-child(${idx + 1}) img`, String(e.dmg), k), 0);
+            if (--e.turns <= 0) delete a[k];
+        });
+    });
+    spreadIgniteFromDead();
 }
 
 // Mages roll a 10% chance to cast their spell after every attack (hit or miss).
@@ -1910,6 +2004,8 @@ function monsterTurnTick() {
     if (alive.length === 0 || (player.hp <= 0 && !towerAnyAlive())) return;
     // ---- Monster turn (every living monster attacks) ----
     tickPlayerDebuffs();
+    tickAilments(); // poison and ignite (a monster can fall to them before it acts)
+    alive = getAliveMonsters();
     alive.forEach((m, i) => monsterAct(m, derived, i));
     monsterOpenerRound = false;
     towerHeroDownCheck(); // Warded Tower: the hero falls (or is revived) while allies still fight
@@ -2060,17 +2156,6 @@ function runCombatTick() {
         logMessage(`[Rune] Fortify restores ${fortAmt} armor`, 'drop');
     }
 
-    if (targetEnemy.ailments.poison) {
-        const pDmg = 10;
-        targetEnemy.hp -= pDmg;
-        logMessage(`[Poison] ${targetEnemy.name} takes ${pDmg} poison damage.`, 'combat');
-    }
-    if (targetEnemy.ailments.ignite) {
-        const iDmg = 15;
-        targetEnemy.hp -= iDmg;
-        logMessage(`[Ignite] ${targetEnemy.name} burns for ${iDmg} fire damage.`, 'combat');
-    }
-
     const stunned = Date.now() < playerStunUntil;
     const aspdSkip = playerDebuffPct('aspd') > 0 && (playerAspdToggle = !playerAspdToggle); // Devour: every other tick
     const attackBlocked = stunned || aspdSkip;
@@ -2089,7 +2174,13 @@ function runCombatTick() {
             player.armor = Math.min(derived.maxArmor, player.armor + gainArmor);
             logMessage(`[Ironclad] First hit restores ${gainArmor} armor`, 'drop');
         }
-        let pDmg = Math.floor((derived.atk + bonusDmg) * elemMult);
+        // Juggernaut: Titan Strike (+ Titan Blood nodes) adds a share of Max HP; Blood Price spends HP for bonus damage
+        let hpBonus = Math.floor(derived.maxHp * (runeN('titanStrike') + skillBonus('hpStrikePct')) / 100);
+        if (runeN('bloodPrice') > 0) {
+            const cost = Math.floor(player.hp * 0.02);
+            if (cost > 0 && player.hp - cost >= 1) { player.hp -= cost; hpBonus += cost * 4; }
+        }
+        let pDmg = Math.floor((derived.atk + bonusDmg + hpBonus) * elemMult);
         if (Date.now() < playerDebuffs.curseUntil) pDmg = Math.floor(pDmg * 0.8);
         if (targetEnemy.armor) pDmg = Math.floor(pDmg * (1 - targetEnemy.armor / 100));
         if (targetEnemy.isBoss || targetEnemy.isMiniBoss) pDmg = Math.floor(pDmg * (1 + skillBonus('bossDmgPct') / 100));
@@ -2108,6 +2199,13 @@ function runCombatTick() {
         if (runeN('ironFortress') > 0 && player.armor > 0) pDmg = Math.floor(pDmg * 3);
         if (runeN('armorStance') > 0 && player.armor > 0) pDmg = Math.floor(pDmg * 1.2);
         if (player.runes.patientReady) { pDmg = pDmg * 4; player.runes.patientReady = false; }
+        // Festering: more damage to poisoned or burning enemies
+        if (runeN('festering') > 0 && targetEnemy.ailments && (targetEnemy.ailments.poison || targetEnemy.ailments.ignite)) pDmg = Math.floor(pDmg * 1.3);
+        // Fortune: 5 crits saved up make this hit 4x
+        if ((player.runes.fortuneStacks || 0) >= 5) { pDmg = pDmg * 4; player.runes.fortuneStacks = 0; logMessage('[Fortune] Fortune pays out: 4x damage!', 'levelup'); }
+        // Jackpot: LUK/10 % chance (max 15%), plus the Jackpot nodes (these work without the rune), to deal 5x damage
+        const jackpotPct = Math.min(15, (runeN('jackpot') > 0 ? heroStat('luk') / 10 : 0) + skillBonus('jackpotPct'));
+        if (jackpotPct > 0 && Math.random() * 100 < jackpotPct) { pDmg = pDmg * 5; logMessage('[Jackpot] 5x damage!', 'levelup'); }
         if (runeN('tenfold') > 0 && Math.random() < 0.05) { pDmg = pDmg * 10; logMessage("[Dragon's Gamble] 10x damage!", 'levelup'); }
         if (attackCount % 3 === 0 && runeN('divineLight') > 0) {
             const extra = Math.floor(derived.atk * runeN('divineLight') / 100);
@@ -2119,7 +2217,8 @@ function runCombatTick() {
         player.runes.riposteReady = false;
         const surgeBonus = player.runes.surgeReady ? runeN('surgeFocus') : 0;
         player.runes.surgeReady = false;
-        const isCrit = (isFirstHitOfBattle && player.runes.alwaysCritFirst) || runeN('relentless') > 0 || riposteCrit || (Math.random() * 100 < derived.crit + surgeBonus);
+        const critRoll = () => Math.random() * 100 < derived.crit + surgeBonus;
+        const isCrit = (isFirstHitOfBattle && player.runes.alwaysCritFirst) || runeN('relentless') > 0 || riposteCrit || critRoll() || (runeN('luckyCrit') > 0 && critRoll()); // Four-Leaf: a second roll
         playPlayerAttackAnim(isCrit);
         targetEnemy.lastHitCrit = !!isCrit;
         targetEnemy.lastHitElem = (elemMult > 1 && !player.runes.elementIgnore) ? (player.equipped.weapon?.element || null) : null; // element advantage shows the number in that element's colour
@@ -2145,6 +2244,7 @@ function runCombatTick() {
             if (runeN('ironGuard') > 0) player.armor = Math.min(derived.maxArmor, player.armor + Math.floor(derived.maxArmor * runeN('ironGuard') / 100));
             if (runeN('fortitude') > 0 && Math.random() < 0.5) player.runes.fortitudeStacks = (player.runes.fortitudeStacks || 0) + 1;
             player.runes.surgeReady = runeN('surgeFocus') > 0;
+            if (runeN('fortune') > 0) player.runes.fortuneStacks = (player.runes.fortuneStacks || 0) + 1;
             if (runeN('critHeal') > 0) healPlayer(Math.floor(getDerivedStats().maxHp * runeN('critHeal') / 100), 'Critical Heal');
             if (critStreak >= 3) {
                 critStreak = 0;
@@ -2182,6 +2282,20 @@ function runCombatTick() {
             }
         }
         battlePlayerHits++;
+        // Poison and ignite: Venom / Ember runes and the Toxin nodes; each tick is a share of this hit
+        if (targetEnemy.hp > 0) {
+            const poisonCh = runeN('venom') + skillBonus('poisonPct');
+            if (poisonCh > 0 && Math.random() * 100 < poisonCh) applyAilment(targetEnemy, 'poison', pDmg);
+            const igniteCh = runeN('ember') + skillBonus('ignitePct');
+            if (igniteCh > 0 && Math.random() * 100 < igniteCh) applyAilment(targetEnemy, 'ignite', pDmg);
+        }
+        // Titan's Pulse: every 4th attack hits every enemy for a share of Max HP
+        if (runeN('titanPulse') > 0 && attackCount % 4 === 0) {
+            const pulse = Math.floor(derived.maxHp * runeN('titanPulse') / 100);
+            getAliveMonsters().forEach(e => { e.hp -= pulse; });
+            logMessage(`[Titan's Pulse] ${pulse} damage to every enemy`, 'levelup');
+        }
+        spreadIgniteFromDead(); // a burning enemy killed by this hit passes its fire on
         if (targetEnemy.hp > 0 && runeN('freezeTouch') > 0 && Math.random() < 0.10) applyEnemyStatus(targetEnemy, 'freeze');
         if (targetEnemy.hp > 0 && runeN('rockCurse') > 0 && Math.random() < 0.10) applyEnemyStatus(targetEnemy, 'rock');
         if (targetEnemy.hp > 0 && runeN('stunTouch') > 0 && Math.random() < 0.10) applyStunStatus(targetEnemy);

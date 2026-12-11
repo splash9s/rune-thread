@@ -7555,9 +7555,21 @@ function renderLibraryRules() {
                 <li><span class="text-sky-300">Freeze</span>: cannot attack or dodge for 2 seconds, and takes the ice element.</li>
                 <li><span class="text-lime-300">Rock</span>: cannot attack or dodge for 2 seconds, and takes the earth element.</li>
                 <li><span class="text-yellow-400">Stun</span>: cannot attack for 2 seconds (from the Stun Touch, Ranged Stun and Stun Burst runes).</li>
-                <li><span class="text-orange-400">Ignite</span> and <span class="text-lime-400">Poison</span>: damage over time while afflicted.</li>
+                <li><span class="text-lime-400">Poison</span>: each monster turn, 20% of the hit that applied it, for 4 turns. A poisoned monster is healed 50% less. From the Venom Rune and the Skofnung poison nodes.</li>
+                <li><span class="text-orange-400">Ignite</span>: each monster turn, 40% of the hit that applied it, for 2 turns. When a burning monster dies the fire spreads to the next one. From the Ember Rune and the Skofnung ignite nodes.</li>
+                <li>Poison and ignite damage: +1% per DEX, plus the Toxin DMG nodes.</li>
                 <li><span class="text-amber-300">Boss</span>: 1.75x HP and 2.4x ATK on the level curve. Skills: Enrage (below 35% HP, +50% ATK), Heavy Strike (every 4th attack, x2 damage), Regeneration (1.5% HP per turn).</li>
                 <li><span class="text-amber-200">Mini Boss</span>: appears on stage 7 of campaign and event maps (after the 3rd rune), has 3x HP.</li>
+            </ul>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <h3 class="font-bold text-xs text-amber-400 mb-2">Builds</h3>
+            <ul class="list-disc pl-4 text-[10px] text-slate-300 flex flex-col gap-1">
+                <li><span class="text-emerald-300">Thorn Guardian</span> (DEF, VIT): Briar Thorn, Spiked Shell, Retaliation and Bramble Heart runes; Thorns and Spiked hide nodes in Mithril.</li>
+                <li><span class="text-rose-300">Juggernaut</span> (Max HP, VIT): Titan Strike, Titan's Pulse and Blood Price runes; HP strike nodes in Mithril.</li>
+                <li><span class="text-lime-300">Rune Bleeder</span> (DEX): Venom, Ember and Festering runes; Poison, Ignite and Toxin DMG nodes in Skofnung.</li>
+                <li><span class="text-yellow-300">Lucky Gambler</span> (LUK): Jackpot, Four-Leaf, Fortune and Dragon's Gamble runes; Jackpot nodes in Berserker.</li>
+                <li>Own 2 runes of one build and that build's runes are offered twice as often for the rest of the map.</li>
             </ul>
         </div>
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">

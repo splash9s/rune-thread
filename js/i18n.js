@@ -505,7 +505,7 @@ const LOG_TH_TAGS = {
     '[Refine Success]': '[ปรับปรุงสำเร็จ]', '[Refine Failed]': '[ปรับปรุงล้มเหลว]', '[Refine Drop]': '[ดรอปจากการปรับปรุง]',
     '[Wave]': '[คลื่นศัตรู]', '[Tower]': '[หอ]', '[Potion]': '[ยา]', '[Rune]': '[รูน]', '[Rune Blessing]': '[พรรูน]',
     '[Resurrection]': '[ฟื้นคืนชีพ]', '[Status]': '[สถานะ]', '[Split]': '[แตกตัว]', '[Splash]': '[กระเด็น]',
-    '[Spell]': '[เวท]', '[Ignite]': '[ลุกไหม้]', '[Ice Shield]': '[โล่น้ำแข็ง]', '[Thorn]': '[หนาม]',
+    '[Spell]': '[เวท]', '[Ignite]': '[ลุกไหม้]', '[Ice Shield]': '[โล่น้ำแข็ง]', '[Thorn]': '[หนาม]', '[Retaliation]': '[ตอบโต้]', "[Titan's Pulse]": '[ชีพจรไททัน]', '[Fortune]': '[โชคลาภ]', '[Jackpot]': '[แจ็กพอต]',
     '[Salvage]': '[แยกชิ้นส่วน]', '[Free]': '[ฟรี]', '[Guide]': '[แนะนำ]', '[Support]': '[สนับสนุน]',
     '[Shockwave]': '[คลื่นกระแทก]', '[Overflow]': '[เกินพลัง]', '[Undertow]': '[ดูดกลับ]', '[Void Pull]': '[ดึงความว่าง]',
     '[Shared Pain]': '[แบ่งความเจ็บปวด]', '[Retribution]': '[การตอบโต้]', '[Inherit]': '[ถ่ายทอด]',
