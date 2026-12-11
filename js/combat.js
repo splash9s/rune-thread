@@ -1940,6 +1940,7 @@ function tickAilments() {
             const e = a[k];
             if (!e || m.hp <= 0) return;
             m.hp -= e.dmg;
+            m._boltDmg = (m._boltDmg || 0) + e.dmg; // shown below in its own colour, so the white hit number leaves it out
             logMessage(`[${label}] ${m.name} takes ${e.dmg} ${what}`, 'combat');
             const idx = monstersList.indexOf(m);
             if (idx >= 0) setTimeout(() => showCombatText(`#monsters-lineup-container > div:nth-child(${idx + 1}) img`, String(e.dmg), k), 0);
@@ -2270,6 +2271,10 @@ function runCombatTick() {
         if (isCrit && skillBonus('skofnungEcho') > 0 && targetEnemy.hp > 0) {
             const echo = Math.max(1, Math.floor(pDmg * skillBonus('skofnungEcho') / 100));
             targetEnemy.hp -= echo;
+            // its own sky-blue number a moment after the crit (the crit number leaves it out, like bolts)
+            targetEnemy._boltDmg = (targetEnemy._boltDmg || 0) + echo;
+            const echoIdx = monstersList.indexOf(targetEnemy);
+            if (echoIdx >= 0) showCombatText(`#monsters-lineup-container > div:nth-child(${echoIdx + 1}) img`, String(echo), 'echo', typeof fxMs === 'function' ? fxMs(180) : 180);
             logMessage(`[Skofnung] Second strike: ${echo} damage to ${targetEnemy.name}`, 'drop');
         }
         if (runeN('splash') > 0 && Math.random() < 0.2) {

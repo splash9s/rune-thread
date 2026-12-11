@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s31'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s32'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -1168,6 +1168,7 @@
         .combat-dmg.heal { color: #4ade80; --dmg-edge: #14632f; }
         .combat-dmg.poison { color: #a3e635; --dmg-edge: #3f6212; font-size: 30px; }
         .combat-dmg.ignite { color: #fb923c; --dmg-edge: #7c2d12; font-size: 30px; }
+        .combat-dmg.echo { color: #7dd3fc; --dmg-edge: #0c4a6e; font-size: 34px; } /* Skofnung second strike */
         .combat-dmg.below { transform: translate(-50%, 0); } /* under the button, not above it */
         /* Bigger touch area for the Return button on phones (scaled stage): 40 stage px on every side */
         #combat-return-btn::before { content: ""; position: absolute; left: -40px; right: -40px; top: -40px; bottom: -40px; }
@@ -2634,7 +2635,7 @@
     <script src="js/menu-dot.js?v=20261124md"></script>
     <script src="js/stamina.js?v=20261206ad"></script>
     <script src="js/touch-lock.js?v=20261124nd"></script>
-    <script src="js/combat.js?v=20261211bd"></script>
+    <script src="js/combat.js?v=20261212a"></script>
     <script src="js/crit-fx.js?v=20261124ef"></script>
     <script src="js/landscape.js?v=20261205nl"></script>
     <script src="js/fit-panels.js?v=20261204fp"></script>
