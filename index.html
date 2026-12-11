@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s29'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s30'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -94,6 +94,9 @@
         #skill-pending-bar:empty { display: none !important; }
         /* Skill page: zoomable star map (5257x2218: the 2560x1080 art at x2.053)  with skill nodes; drag to pan, wheel or +/- to zoom */
         #skill-viewport { position: absolute; left: 0; top: 70px; width: 1920px; height: 1010px; overflow: hidden; z-index: 2; cursor: grab; touch-action: none; user-select: none; }
+        /* Wide screens (data-fill): the star map, header bar and return button reach the screen edges */
+        #skill-stage #skill-viewport, #skill-stage .char-header-bar { margin-left: calc(-1 * var(--cx, 0px)); width: calc(1920px + 2 * var(--cx, 0px)) !important; }
+        #skill-stage .char-return { margin-left: var(--cx, 0px); }
         #skill-viewport.dragging { cursor: grabbing; }
         #skill-world { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; transform-origin: 0 0; }
         #skill-world .skill-map { position: absolute; left: 0; top: 0; width: 5257px; height: 2218px; pointer-events: none; }
@@ -2152,7 +2155,7 @@
 
                 <!-- VIEW: SKILLS (layout: 04_psd/pageskill) -->
         <div id="view-skills" class="hidden art-screen art-dark">
-            <div id="skill-stage" class="town-stage" data-w="1920" data-h="1080">
+            <div id="skill-stage" class="town-stage" data-w="1920" data-h="1080" data-fill="1">
                 <div class="ts-inner" style="width:1920px; height:1080px;">
                     <div class="char-header-bar" style="left:0px; top:0px; width:1920px; height:70px;"></div>
                     <div class="ui char-return" style="left:1846px; top:2px; width:66px; height:67px;" onclick="switchView('character')">
