@@ -106,33 +106,37 @@ const SKILL_EFFECT_TEXT = {
     // Build nodes (they work without the matching rune)
     thornPct: v => `Melee attackers take ${v}% of their hit back`, reflectDefPct: v => `Every hit you take reflects ${v}% of your DEF`,
     hpStrikePct: v => `Each hit deals +${v}% of your Max HP`, poisonPct: v => `Poison chance on hit +${v}%`, ignitePct: v => `Ignite chance on hit +${v}%`,
-    dotDmgPct: v => `Poison and ignite damage +${v}%`, jackpotPct: v => `Jackpot chance +${v}% (5x damage)`
+    dotDmgPct: v => `Poison and ignite damage +${v}%`, jackpotPct: v => `Jackpot chance +${v}% (5x damage)`,
+    poisonDmgPct: v => `Poison damage +${v}%`, igniteDmgPct: v => `Ignite damage +${v}%`
 };
 // Short form shown under a node on the map (the detail panel shows the full text)
 const SKILL_EFFECT_SHORT = {
     critDmgPct: v => `Crit DMG +${v}%`, bossDmgPct: v => `Boss DMG +${v}%`, lowHpDmgPct: v => `Low-HP DMG +${v}%`, dmgReducePct: v => `DMG taken -${v}%`,
     boltFire: v => `Fire bolt +${v}%`, boltWater: v => `Ice bolt +${v}%`, boltWind: v => `Wind bolt +${v}%`, boltEarth: v => `Earth bolt +${v}%`,
     thornPct: v => `Thorns +${v}%`, reflectDefPct: v => `Spiked hide +${v}%`, hpStrikePct: v => `HP strike +${v}%`,
-    poisonPct: v => `Poison +${v}%`, ignitePct: v => `Ignite +${v}%`, dotDmgPct: v => `Toxin DMG +${v}%`, jackpotPct: v => `Jackpot +${v}%`
+    poisonPct: v => `Poison +${v}%`, ignitePct: v => `Ignite +${v}%`, dotDmgPct: v => `Toxin DMG +${v}%`, jackpotPct: v => `Jackpot +${v}%`,
+    poisonDmgPct: v => `Poison DMG +${v}%`, igniteDmgPct: v => `Ignite DMG +${v}%`
 };
 const SKILL_BRANCHES = [
     { key: 'ber', name: 'Berserker', dir: 'up', color: '#f87171',
-      cap: { name: "Berserker's Vow", eff: 'berserkerVow', val: 20, text: 'While your HP is below 50%, deal +20% damage.' },
+      cap: { name: 'Blight Vow', eff: 'blightVow', val: 1, text: 'Every 3rd attack always applies your path\'s ailment: poison on the poison path (west), ignite on the ignite path (east).' },
+      // Tiers 3-5: the poison path is the west column (first node), the ignite path the east column (last node).
+      // A hero walks only one of them (skillCanTake).
       tiers: [
         [['str', 1], ['atkPct', 1], ['luk', 1]],
         [['str', 1], ['critPct', 1], ['atkPct', 1], ['luk', 1]],
-        [['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['luk', 1], ['critPct', 1], ['str', 1]],
-        [['critDmgPct', 3], ['str', 1], ['bossDmgPct', 2], ['jackpotPct', 1], ['atkPct', 1], ['critPct', 1]],
-        [['lowHpDmgPct', 3], ['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['jackpotPct', 1], ['str', 1]]
+        [['poisonPct', 5], ['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['luk', 1], ['critPct', 1], ['str', 1], ['ignitePct', 5]],
+        [['poisonDmgPct', 15], ['critDmgPct', 3], ['str', 1], ['bossDmgPct', 2], ['jackpotPct', 1], ['atkPct', 1], ['critPct', 1], ['igniteDmgPct', 15]],
+        [['poisonPct', 5], ['lowHpDmgPct', 3], ['str', 1], ['critDmgPct', 3], ['atkPct', 1], ['jackpotPct', 1], ['str', 1], ['ignitePct', 5]]
       ] },
     { key: 'sko', name: 'Skofnung', dir: 'left', color: '#7dd3fc',
       cap: { name: 'Skofnung', eff: 'skofnungEcho', val: 50, text: 'Critical hits strike a second time for 50% damage.' },
       tiers: [
         [['dex', 1], ['agi', 1], ['aspd', 1]],
         [['dex', 1], ['critPct', 1], ['agi', 1], ['fleePct', 1]],
-        [['dex', 1], ['agi', 1], ['critDmgPct', 3], ['poisonPct', 3], ['fleePct', 1], ['atkPct', 1]],
-        [['agi', 1], ['dotDmgPct', 10], ['aspd', 1], ['critPct', 1], ['ignitePct', 3], ['fleePct', 1]],
-        [['dex', 1], ['critDmgPct', 3], ['ignitePct', 3], ['poisonPct', 3], ['atkPct', 1], ['critPct', 1]]
+        [['dex', 1], ['agi', 1], ['critDmgPct', 3], ['dex', 1], ['fleePct', 1], ['atkPct', 1]],
+        [['agi', 1], ['dex', 1], ['aspd', 1], ['critPct', 1], ['agi', 1], ['fleePct', 1]],
+        [['dex', 1], ['critDmgPct', 3], ['agi', 1], ['dex', 1], ['atkPct', 1], ['critPct', 1]]
       ] },
     { key: 'arc', name: 'Arcane', dir: 'right', color: '#c4b5fd',
       cap: { name: 'Arcane Strike', eff: 'arcaneStrike', val: 10, text: 'Bolt chance +10% for every element. Each bolt still rolls its own chance.' },
@@ -197,7 +201,7 @@ SKILL_LINKS.forEach(([a, b]) => { (SKILL_ADJ[a] = SKILL_ADJ[a] || []).push(b); (
 
 function skillEffectText(n) { return n.cap ? n.text : (SKILL_EFFECT_TEXT[n.eff] ? SKILL_EFFECT_TEXT[n.eff](n.val) : n.eff); }
 function skillEffectShort(n) { return n.cap ? n.name : (SKILL_EFFECT_SHORT[n.eff] || SKILL_EFFECT_TEXT[n.eff])(n.val); }
-function defaultSkillTree() { return { v: 1, taken: [] }; }
+function defaultSkillTree() { return { v: 2, taken: [] }; }
 function skillTakenList() { return (player.skillTree && Array.isArray(player.skillTree.taken)) ? player.skillTree.taken : []; }
 function skillPointsTotal() { return Math.max(0, player.jobLv || 0); } // 1 point per class level
 // Unspent points; kept in player.jobSp too, which the alerts and guides read
@@ -211,12 +215,25 @@ function skillBranchCount(set, branch) {
     set.forEach(id => { const n = SKILL_NODES[id]; if (n && n.branch === branch) c++; });
     return c;
 }
+// Berserker's ailment paths: a hero takes poison nodes or ignite nodes, never both
+const SKILL_AILMENT_PATH = { poisonPct: 'poison', poisonDmgPct: 'poison', ignitePct: 'ignite', igniteDmgPct: 'ignite' };
+function skillAilmentPath(set) {
+    for (const id of set) { const p = SKILL_NODES[id] && SKILL_AILMENT_PATH[SKILL_NODES[id].eff]; if (p) return p; }
+    return null;
+}
+function skillPathBlocked(n, takenSet) {
+    const mine = SKILL_AILMENT_PATH[n.eff];
+    if (!mine) return false;
+    const chosen = skillAilmentPath(takenSet);
+    return !!chosen && chosen !== mine;
+}
 // A node can be taken when it is linked to the hub or to a taken node, its branch has enough points for its tier,
 // and (for a capstone) no capstone is taken yet
 function skillCanTake(id, takenSet) {
     const n = SKILL_NODES[id];
     if (!n || takenSet.has(id)) return false;
     if (n.cap && [...takenSet].some(t => SKILL_NODES[t] && SKILL_NODES[t].cap)) return false;
+    if (skillPathBlocked(n, takenSet)) return false;
     if (skillBranchCount(takenSet, n.branch) < SKILL_TIER_GATE[n.tier]) return false;
     return (SKILL_ADJ[id] || []).some(o => o === 'hub' || takenSet.has(o));
 }
@@ -250,6 +267,11 @@ function heroStatsWithSkills() {
 function migrateSkills() {
     if (player.skills) delete player.skills;
     const tree = player.skillTree && Array.isArray(player.skillTree.taken) ? player.skillTree : defaultSkillTree();
+    // v1 -> v2: Berserker tiers 3-5 gained a poison node at the west end, so the old nodes there moved one place east
+    if ((tree.v || 1) < 2) {
+        tree.taken = tree.taken.map(id => { const m = /^ber([345])_(\d+)$/.exec(id); return m ? `ber${m[1]}_${Number(m[2]) + 1}` : id; });
+        tree.v = 2;
+    }
     let capSeen = false;
     tree.taken = [...new Set(tree.taken)].filter(id => {
         const n = SKILL_NODES[id];

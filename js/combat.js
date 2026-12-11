@@ -1904,14 +1904,15 @@ function thornOnHitTaken(m, eDmg, derived) {
 // DEX raises it (+1% per DEX) and so do the Toxin nodes. A new application keeps the stronger tick and refreshes the turns.
 const POISON_TICK_PCT = 20, POISON_TURNS = 4, IGNITE_TICK_PCT = 40, IGNITE_TURNS = 2;
 function heroStat(k) { return (typeof currentMode !== 'undefined' && currentMode === 'daily') ? 1 : (heroStatsWithSkills()[k] || 1); }
-function ailmentTickFor(hitDmg, pct) {
-    return Math.max(1, Math.floor(hitDmg * pct / 100 * (1 + heroStat('dex') / 100) * (1 + skillBonus('dotDmgPct') / 100)));
+function ailmentTickFor(hitDmg, pct, kind) {
+    const nodeDmg = skillBonus('dotDmgPct') + skillBonus(kind + 'DmgPct'); // Berserker path: Poison DMG / Ignite DMG nodes
+    return Math.max(1, Math.floor(hitDmg * pct / 100 * (1 + heroStat('dex') / 100) * (1 + nodeDmg / 100)));
 }
 function applyAilment(m, kind, hitDmg) {
     if (!m || m.hp <= 0 || hitDmg <= 0) return;
     const pct = kind === 'poison' ? POISON_TICK_PCT : IGNITE_TICK_PCT;
     const turns = kind === 'poison' ? POISON_TURNS : IGNITE_TURNS;
-    const dmg = ailmentTickFor(hitDmg, pct);
+    const dmg = ailmentTickFor(hitDmg, pct, kind);
     m.ailments = m.ailments || {};
     const cur = m.ailments[kind];
     m.ailments[kind] = { dmg: Math.max(dmg, cur ? cur.dmg : 0), turns };
@@ -2192,8 +2193,6 @@ function runCombatTick() {
             if (typeof showBossBalloon === 'function') showBossBalloon('Ice Shield blocks 20%!');
         }
         if (targetEnemy.hp > 0 && targetEnemy.hp <= targetEnemy.maxHp * 0.5) pDmg = Math.floor(pDmg * (1 + skillBonus('lowHpDmgPct') / 100));
-        // Berserker's Vow (capstone): more damage while the hero's HP is below 50%
-        if (skillBonus('berserkerVow') > 0 && player.hp < derived.maxHp * 0.5) pDmg = Math.floor(pDmg * (1 + skillBonus('berserkerVow') / 100));
         if (runeN('giantSlayer') > 0 && (targetEnemy.isBoss || targetEnemy.isMiniBoss)) pDmg = Math.floor(pDmg * (1 + runeN('giantSlayer') / 100));
         if (runeN('monsterHunter') > 0 && !targetEnemy.isBoss && !targetEnemy.isMiniBoss) pDmg = Math.floor(pDmg * (1 + runeN('monsterHunter') / 100));
         if (runeN('sameTarget') > 0) pDmg = Math.floor(pDmg * (1 + 0.1 * sameTargetStreak(targetEnemy))); // Same Target Rune
@@ -2289,10 +2288,13 @@ function runCombatTick() {
         battlePlayerHits++;
         // Poison and ignite: Venom / Ember runes and the Toxin nodes; each tick is a share of this hit
         if (targetEnemy.hp > 0) {
+            // Blight Vow (Berserker capstone): every 3rd attack applies the ailment of the path the hero took
+            // (attack speed, not crits: this style raises AGI and DEX)
+            const vowPath = attackCount % 3 === 0 && skillBonus('blightVow') > 0 ? skillAilmentPath(skillTakenList()) : null;
             const poisonCh = runeN('venom') + skillBonus('poisonPct');
-            if (poisonCh > 0 && Math.random() * 100 < poisonCh) applyAilment(targetEnemy, 'poison', pDmg);
+            if (vowPath === 'poison' || (poisonCh > 0 && Math.random() * 100 < poisonCh)) applyAilment(targetEnemy, 'poison', pDmg);
             const igniteCh = runeN('ember') + skillBonus('ignitePct');
-            if (igniteCh > 0 && Math.random() * 100 < igniteCh) applyAilment(targetEnemy, 'ignite', pDmg);
+            if (vowPath === 'ignite' || (igniteCh > 0 && Math.random() * 100 < igniteCh)) applyAilment(targetEnemy, 'ignite', pDmg);
         }
         // Titan's Pulse: every 4th attack hits every enemy for a share of Max HP
         if (runeN('titanPulse') > 0 && attackCount % 4 === 0) {

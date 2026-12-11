@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s32'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s33'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -1119,6 +1119,21 @@
         .mini-ember { position: absolute; bottom: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 10px var(--ember), 0 0 4px #fff; pointer-events: none; z-index: 4; animation: miniEmber 2.2s linear infinite; }
         @keyframes miniEmber { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), -100px); opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .mini-aura, .mini-ember { animation: none; } .mini-ember { opacity: .6; } }
+        /* Poison on monsters (js/ui.js ailmentFxHTML) */
+        .ail-pool { position: absolute; left: 50%; bottom: -8px; width: 170px; height: 44px; margin-left: -85px; border-radius: 50%; pointer-events: none; z-index: 1; animation: ailPool 1.4s ease-in-out infinite; }
+        .ail-pool.poison { background: radial-gradient(ellipse at center, rgba(132, 204, 22, .85) 0%, rgba(77, 124, 15, .4) 45%, transparent 72%); }
+        @keyframes ailPool { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.1); } }
+        .ail-bubble { position: absolute; bottom: 14px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 3px solid #bef264; background: rgba(132, 204, 22, .35); box-shadow: 0 0 10px #84cc16; pointer-events: none; z-index: 4; animation: ailBubble 2.4s ease-in infinite; opacity: 0; }
+        @keyframes ailBubble { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; transform: translateY(-130px) scale(1); } 100% { transform: translateY(-142px) scale(1.5); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .ail-pool, .ail-bubble { animation: none; } .ail-bubble { opacity: .7; } }
+        /* Ignite: the burning monster takes a fire colour with an orange glow (after the tint classes, so it wins) */
+        img.monster-idle.ail-burn { filter: sepia(1) saturate(9) hue-rotate(-38deg) brightness(.95) contrast(1.25) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
+        /* Slimes and tinted monsters keep their colour and get only the fire glow */
+        img.monster-idle.ail-glow { filter: drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
+        img.monster-idle.ail-glow.tint-fire { filter: sepia(1) saturate(6) hue-rotate(-25deg) brightness(1.05) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
+        img.monster-idle.ail-glow.tint-water { filter: hue-rotate(110deg) saturate(1.3) brightness(1.1) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
+        img.monster-idle.ail-glow.tint-wind { filter: saturate(0) brightness(0.9) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
+        img.monster-idle.ail-glow.tint-gold { filter: sepia(1) saturate(4.5) hue-rotate(-12deg) brightness(1.12) contrast(1.05) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff5a00); }
         /* Idle breathing: player sways up and down with a slight stretch; monsters squish gently */
         /* Stepped loop: each pose holds (steps) for about 0.3s, four poses per 1.2s cycle */
         @keyframes playerIdle { 0% { transform: translateY(0); animation-timing-function: steps(1, end); } 25% { transform: translateY(0); animation-timing-function: steps(1, end); } 50% { transform: translateY(-1px); animation-timing-function: steps(1, end); } 75% { transform: translateY(0); animation-timing-function: steps(1, end); } 100% { transform: translateY(0); } }
@@ -2618,7 +2633,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="js/platform.js?v=20261206cp"></script>
-    <script src="js/player.js?v=20261211bd"></script>
+    <script src="js/player.js?v=20261212d"></script>
     <script src="js/audio.js?v=20261123mv"></script>
     <script src="js/cloud.js?v=20261207gc"></script>
     <!-- hero-art.js holds the hero art as data URLs (948 KB); only file:// pages need it, web pages load the image files -->
@@ -2635,14 +2650,14 @@
     <script src="js/menu-dot.js?v=20261124md"></script>
     <script src="js/stamina.js?v=20261206ad"></script>
     <script src="js/touch-lock.js?v=20261124nd"></script>
-    <script src="js/combat.js?v=20261212a"></script>
+    <script src="js/combat.js?v=20261212d"></script>
     <script src="js/crit-fx.js?v=20261124ef"></script>
     <script src="js/landscape.js?v=20261205nl"></script>
     <script src="js/fit-panels.js?v=20261204fp"></script>
     <script src="js/bolt-fx.js?v=20261207mb"></script>
     <script src="js/rewarded-ad.js?v=20261206ad"></script>
     <script src="js/play-billing.js?v=20261206cp"></script>
-    <script src="js/ui.js?v=20261212a"></script>
+    <script src="js/ui.js?v=20261212e"></script>
     <script src="js/equip-flash.js?v=20261124ef"></script>
     <script src="js/names-th.js?v=20261211bd"></script>
     <script src="js/i18n.js?v=20261211bd"></script>

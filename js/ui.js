@@ -866,6 +866,23 @@ function miniEmbersHTML(m) {
         .map(([l, dx, d]) => `<span class="mini-ember" style="left:${l}%; --dx:${dx}px; --ember:${c}; animation-delay:${d}s"></span>`).join('');
     return glow + embers;
 }
+// Ignite on a monster: monsters with their own art take a fire colour (ail-burn). Slimes and tinted monsters keep
+// their colours (a fire recolour turned the slime's eyes red) and only get the fire glow (ail-glow).
+function monsterBurnClass(m) {
+    if (m.hp <= 0 || !m.ailments || !m.ailments.ignite) return '';
+    return (monsterTintClass(m) || !monsterSpriteOf(m)) ? ' ail-glow' : ' ail-burn';
+}
+// Poison on a monster (CSS in index.html): green bubbles over a green pool.
+// The markup is fixed while the ailment lasts, so renderLineupCards adds it once and leaves it running.
+function ailmentFxHTML(m) {
+    if (m.hp <= 0 || !m.ailments) return '';
+    let h = '';
+    if (m.ailments.poison) {
+        h += '<span class="ail-pool poison"></span>'
+            + [[28, 0], [48, 0.7], [66, 1.3], [40, 1.9]].map(([l, d]) => `<span class="ail-bubble" style="left:${l}%; animation-delay:${d}s"></span>`).join('');
+    }
+    return h; // ignite is a fire colour on the sprite itself (ail-burn class, see the monster img)
+}
 // Monster stun (CSS, see index.html): three stars on a 10 x 3 px ellipse at 0.12 rad per tick (period 0.873 s).
 // The back half sits behind the monster and is dimmer; the front half is in front. "STUN" floats up once,
 // and when the stun ends the stars pop into sparkles while the monster shakes its head (stunEndClass).
@@ -5659,6 +5676,7 @@ function renderSkillDetail() {
     const gate = SKILL_TIER_GATE[n.tier], inBranch = skillBranchCount(sets.all, n.branch);
     const reason = state === 'locked'
         ? (n.cap && capTaken ? 'Only one capstone can be taken.'
+            : skillPathBlocked(n, sets.all) ? `You took the ${skillAilmentPath(sets.all)} path. Poison and ignite can't be mixed; reset the tree to switch.`
             : inBranch < gate ? `Needs ${gate} points in ${br.name} (you have ${inBranch}).`
             : 'Take a linked node first.')
         : state === 'open' && spLeft <= 0 ? 'No skill points available' : '';
@@ -7072,7 +7090,7 @@ function updateUI() {
                             <div class="bg-red-500 h-full transition-all duration-200" style="width: ${hpPct}%"></div>
                         </div>
                     </div>`;
-            cards.push({ m, posIdx, hasSlot, cardStyle, goneAt, p, fxBefore: miniEmbersHTML(m), imgHtml: (() => { const sp = monsterSpriteOf(m); const idle = sp ? sp.idle.join(',') : COMBAT_SLIME_FRAMES; const dead = monsterDeathFrames(m); const init = monsterInitialFrame(m, idle, dead); return `<img class="idle-anim monster-idle ${monsterTintClass(m)}${stunEndClass(m)}" data-stunned="${m.status && m.status.kind === 'stun' ? '1' : ''}" data-sprite="${m.id}" data-frames="${idle}" data-hit-at="${m._hitAt || 0}" data-flash-at="${m._flashAt || 0}" data-death-at="${m._deathAt || 0}" data-attack-at="${m._attackAt || 0}" data-lunge-at="${m._animAt || 0}" data-attack-frame="${monsterAttackFrame(m)}" data-attack-frames="${monsterAttackFrames(m).join(',')}" data-hurt-frames="${monsterHurtFrames(m).join(',')}" data-death-frames="${dead.join(',')}" data-death-ms="${monsterDeathMs(m)}" data-death-hurt-ms="${monsterDeathHurtMs(m)}" data-death-total="${monsterDeathTotalMs(m)}" data-slow-death="${monsterIsSlowDeath(m) ? 1 : 0}" src="${init.src}" alt="" style="${init.css}image-rendering:pixelated; pointer-events:none; position:relative; max-width:none; height:auto; flex-shrink:0; animation-delay:-${((idx * 0.37) % 1.8).toFixed(2)}s;${m._hitAt && Date.now() - m._hitAt < COMBAT_HIT_FLASH_MS ? ' filter:' + COMBAT_HIT_FLASH_FILTER + ';' : ''}">`; })(), fxAfter: stunFxHTML(m), infoHtml });
+            cards.push({ m, posIdx, hasSlot, cardStyle, goneAt, p, fxBefore: miniEmbersHTML(m), imgHtml: (() => { const sp = monsterSpriteOf(m); const idle = sp ? sp.idle.join(',') : COMBAT_SLIME_FRAMES; const dead = monsterDeathFrames(m); const init = monsterInitialFrame(m, idle, dead); return `<img class="idle-anim monster-idle ${monsterTintClass(m)}${stunEndClass(m)}${monsterBurnClass(m)}" data-stunned="${m.status && m.status.kind === 'stun' ? '1' : ''}" data-sprite="${m.id}" data-frames="${idle}" data-hit-at="${m._hitAt || 0}" data-flash-at="${m._flashAt || 0}" data-death-at="${m._deathAt || 0}" data-attack-at="${m._attackAt || 0}" data-lunge-at="${m._animAt || 0}" data-attack-frame="${monsterAttackFrame(m)}" data-attack-frames="${monsterAttackFrames(m).join(',')}" data-hurt-frames="${monsterHurtFrames(m).join(',')}" data-death-frames="${dead.join(',')}" data-death-ms="${monsterDeathMs(m)}" data-death-hurt-ms="${monsterDeathHurtMs(m)}" data-death-total="${monsterDeathTotalMs(m)}" data-slow-death="${monsterIsSlowDeath(m) ? 1 : 0}" src="${init.src}" alt="" style="${init.css}image-rendering:pixelated; pointer-events:none; position:relative; max-width:none; height:auto; flex-shrink:0; animation-delay:-${((idx * 0.37) % 1.8).toFixed(2)}s;${m._hitAt && Date.now() - m._hitAt < COMBAT_HIT_FLASH_MS ? ' filter:' + COMBAT_HIT_FLASH_FILTER + ';' : ''}">`; })(), fxAfter: stunFxHTML(m) + ailmentFxHTML(m), infoHtml });
         });
         renderLineupCards(lineupContainer, cards);
     }
@@ -7586,8 +7604,8 @@ function renderLibraryRules() {
                 <li><span class="text-sky-300">Freeze</span>: cannot attack or dodge for 2 seconds, and takes the ice element.</li>
                 <li><span class="text-lime-300">Rock</span>: cannot attack or dodge for 2 seconds, and takes the earth element.</li>
                 <li><span class="text-yellow-400">Stun</span>: cannot attack for 2 seconds (from the Stun Touch, Ranged Stun and Stun Burst runes).</li>
-                <li><span class="text-lime-400">Poison</span>: each monster turn, 20% of the hit that applied it, for 4 turns. A poisoned monster is healed 50% less. From the Venom Rune and the Skofnung poison nodes.</li>
-                <li><span class="text-orange-400">Ignite</span>: each monster turn, 40% of the hit that applied it, for 2 turns. When a burning monster dies the fire spreads to the next one. From the Ember Rune and the Skofnung ignite nodes.</li>
+                <li><span class="text-lime-400">Poison</span>: each monster turn, 20% of the hit that applied it, for 4 turns. A poisoned monster is healed 50% less. From the Venom Rune and the poison path of Berserker.</li>
+                <li><span class="text-orange-400">Ignite</span>: each monster turn, 40% of the hit that applied it, for 2 turns. When a burning monster dies the fire spreads to the next one. From the Ember Rune and the ignite path of Berserker.</li>
                 <li>Poison and ignite damage: +1% per DEX, plus the Toxin DMG nodes.</li>
                 <li><span class="text-amber-300">Boss</span>: 1.75x HP and 2.4x ATK on the level curve. Skills: Enrage (below 35% HP, +50% ATK), Heavy Strike (every 4th attack, x2 damage), Regeneration (1.5% HP per turn).</li>
                 <li><span class="text-amber-200">Mini Boss</span>: appears on stage 7 of campaign and event maps (after the 3rd rune), has 3x HP.</li>
@@ -7598,7 +7616,7 @@ function renderLibraryRules() {
             <ul class="list-disc pl-4 text-[10px] text-slate-300 flex flex-col gap-1">
                 <li><span class="text-emerald-300">Thorn Guardian</span> (DEF, VIT): Briar Thorn, Spiked Shell, Retaliation and Bramble Heart runes; Thorns and Spiked hide nodes in Mithril.</li>
                 <li><span class="text-rose-300">Juggernaut</span> (Max HP, VIT): Titan Strike, Titan's Pulse and Blood Price runes; HP strike nodes in Mithril.</li>
-                <li><span class="text-lime-300">Rune Bleeder</span> (DEX): Venom, Ember and Festering runes; Poison, Ignite and Toxin DMG nodes in Skofnung.</li>
+                <li><span class="text-lime-300">Rune Bleeder</span> (DEX): Venom, Ember and Festering runes; in the Berserker branch pick one path: poison (west side) or ignite (east side). Its Blight Vow capstone applies that ailment on every 3rd attack.</li>
                 <li><span class="text-yellow-300">Lucky Gambler</span> (LUK): Jackpot, Four-Leaf, Fortune and Dragon's Gamble runes; Jackpot nodes in Berserker.</li>
                 <li>Own 2 runes of one build and that build's runes are offered twice as often for the rest of the map.</li>
             </ul>
