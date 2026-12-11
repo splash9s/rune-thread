@@ -5769,6 +5769,37 @@ function removeStat(statKey) {
     updateUI();
 }
 
+// Hold a stat + or - button to keep adding or taking back points: it starts repeating after a short hold, then speeds up.
+// Listens on the document, because the create page redraws its buttons on every point (the pressed one is replaced).
+(function statHoldRepeat() {
+    let timer = null, run = 0, fired = false;
+    const stop = () => { if (timer) clearTimeout(timer); timer = null; };
+    document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest && e.target.closest('button[onclick^="addStat("], button[onclick^="removeStat("]');
+        if (!btn || btn.disabled || e.button > 0) return;
+        const m = /^(addStat|removeStat)\('(\w+)'\)/.exec(btn.getAttribute('onclick'));
+        if (!m) return;
+        const fn = m[1] === 'addStat' ? addStat : removeStat, key = m[2];
+        stop(); run = 0; fired = false;
+        const step = () => {
+            const before = pendingStatTotal();
+            fn(key);
+            fired = true;
+            if (pendingStatTotal() === before) { stop(); return; } // nothing left to add or take back
+            run++;
+            timer = setTimeout(step, run < 8 ? 120 : 50);
+        };
+        timer = setTimeout(step, 350);
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(ev => (ev === 'blur' ? window : document).addEventListener(ev, stop));
+    // After a hold the finger lifts with a click; skip it so the hold does not add one extra point
+    document.addEventListener('click', (e) => {
+        if (!fired) return;
+        fired = false;
+        if (e.target.closest && e.target.closest('button[onclick^="addStat("], button[onclick^="removeStat("]')) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+})();
+
 function confirmPendingStats() {
     const total = pendingStatTotal();
     if (total <= 0) return;
