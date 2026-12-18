@@ -95,6 +95,7 @@ async function cloudStart() {
         if (typeof playBillingStart === 'function') playBillingStart(); // Android app: Play prices and unfinished purchases
         cloudPushProfile();
         if (typeof player !== 'undefined') syncServerMail();
+        if (typeof referralOnSignIn === 'function') referralOnSignIn(); // invite link code, and invite rewards that are due
         cloudStatsStart();
         cloudCheckAdmin();
         if (!cloudListening) {

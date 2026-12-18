@@ -233,6 +233,13 @@ function renderFriendPage() {
         tabRequests.classList.toggle('active', friendState.tab === 'requests');
     }
 
+    const tabInvite = document.getElementById('friend-tab-invite');
+    if (tabInvite) {
+        tabInvite.textContent = tr('friend.invite');
+        tabInvite.classList.toggle('active', friendState.tab === 'invite');
+    }
+    if (friendState.tab === 'invite' && typeof renderInviteTab === 'function') { renderInviteTab(list); return; }
+
     if (friendState.tab === 'requests') {
         if (!friendState.loaded) {
             list.innerHTML = '<div class="friend-empty">Loading requests...</div>';

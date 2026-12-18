@@ -5,7 +5,7 @@
     // Shows script errors on screen (tap the box to close it), so a tester's screenshot captures them: phones have no console.
     // Add ?debug=1 to the link to also list each start-up step with its time (window.rtDebug).
     (function () {
-        var BUILD = window.BUILD = '20261126-s33'; // window.BUILD: the other scripts read the version from here
+        var BUILD = window.BUILD = '20261126-s34'; // window.BUILD: the other scripts read the version from here
         var DEBUG = /[?&]debug=1/.test(location.search);
         var t0 = Date.now();
         function show(msg, isDebug) {
@@ -878,6 +878,16 @@
         .friend-actions .friend-btn { width: 100%; }
         .friend-actions .friend-hint { font-size: 17px; line-height: 1.25; }
         .friend-empty { padding: 60px 20px; text-align: center; font-size: 28px; color: #3b2716; }
+        /* Invite tab (js/referral.js) */
+        .invite-box .friend-name { font-size: 32px; }
+        .invite-box .friend-hint { font-size: 22px; }
+        .invite-code { color: #f5c451; font-size: 28px; letter-spacing: 2px; }
+        .invite-enter input { height: 56px; padding: 0 14px; font-size: 24px; font-family: inherit; text-transform: uppercase; border-radius: 10px; border: 2px solid #b8945a; background: #f5e8c8; color: #2a1a0e; }
+        .invite-reward { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap: 12px; padding: 8px 0; font-size: 22px; color: #e8d9b5; border-bottom: 1px solid rgba(201, 162, 39, 0.25); }
+        .invite-reward.done { color: #86efac; }
+        .invite-msg { flex: none; padding: 12px 18px; font-size: 22px; font-weight: 700; color: #f5e6c0; background: rgba(21, 128, 61, 0.85); border-radius: 10px; }
+        .invite-msg.err { background: rgba(127, 29, 29, 0.9); }
+        .invite-head { flex: none; font-size: 26px; font-weight: 700; color: #f5c451; padding: 6px 4px 0; text-shadow: 0 2px 3px #000; }
         /* Friends as a floating window over the main page: no background and no top bar */
         #view-friend.friend-float { background: transparent; }
         #view-town.friend-under:not(.hidden) { background: transparent; }
@@ -1718,6 +1728,7 @@
                         <div class="friend-tabs">
                             <button id="friend-tab-friends" class="friend-tab active" onclick="setFriendTab('friends')">Friends (0)</button>
                             <button id="friend-tab-requests" class="friend-tab" onclick="setFriendTab('requests')">Requests</button>
+                            <button id="friend-tab-invite" class="friend-tab" onclick="setFriendTab('invite')">Invite</button>
                         </div>
                         <div id="friend-visitors" class="friend-visitors"></div>
                         <div id="friend-list" class="friend-list"></div>
@@ -2635,7 +2646,7 @@
     <script src="js/platform.js?v=20261206cp"></script>
     <script src="js/player.js?v=20261212d"></script>
     <script src="js/audio.js?v=20261123mv"></script>
-    <script src="js/cloud.js?v=20261207gc"></script>
+    <script src="js/cloud.js?v=20261218a"></script>
     <!-- hero-art.js holds the hero art as data URLs (948 KB); only file:// pages need it, web pages load the image files -->
     <script>if (location.protocol === 'file:') document.write('<script src="js/hero-art.js?v=20261118t"><\/script>');</script>
     <script src="js/hero-body.js?v=20261201hb"></script>
@@ -2660,13 +2671,14 @@
     <script src="js/ui.js?v=20261212e"></script>
     <script src="js/equip-flash.js?v=20261124ef"></script>
     <script src="js/names-th.js?v=20261211bd"></script>
-    <script src="js/i18n.js?v=20261211bd"></script>
+    <script src="js/i18n.js?v=20261218a"></script>
     <script src="js/market.js?v=20261121sf"></script>
     <script src="js/guide-intro.js?v=20261122ln"></script>
     <script src="js/guide-upgrade.js?v=20261122st"></script>
     <script src="js/guide-elem.js?v=20261119c"></script>
     <script src="js/beginner-quest.js?v=20261121bt"></script>
-    <script src="js/friends.js?v=20261126fr"></script>
+    <script src="js/friends.js?v=20261218a"></script>
+    <script src="js/referral.js?v=20261218a"></script>
     <script src="js/pet-finds.js?v=20261121pf3"></script>
     <script src="js/tower-page.js?v=20261121bm"></script>
     <script src="js/town.js?v=20261206tn"></script>
