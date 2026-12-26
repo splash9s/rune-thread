@@ -27,7 +27,7 @@ function showPurchaseSuccess(d, g) {
     </div>`);    if (typeof useArtPanel === 'function') useArtPanel();
 }
 
-// Adds diamonds from Stripe top-ups the server has recorded for this player. Each top-up is claimed once.
+// Adds diamonds from top-ups (Xsolla, Google Play, older Stripe) the server has recorded for this player. Each top-up is claimed once.
 async function claimDiamondTopups() {
     if (!cloudClient || typeof player === 'undefined') return 0;
     try {

@@ -86,13 +86,13 @@ function potionHealText(item) {
 }
 
 const DIAMOND_SHOP_ITEMS = [
-    // Real-money top-up: opens the Stripe payment link. Diamonds are credited by the server after payment is confirmed.
-    // playSku: the Google Play product ID used instead of Stripe in the Android app (play-billing.js, supabase/functions/play-purchase).
-    { id: 'topup_usd_1', name: "500 Diamonds", desc: "Top up 500 diamonds for $1.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 1, diamonds: 500, payLink: 'https://buy.stripe.com/28E5kE0x46Zwd2K6Kp0Fi00', playSku: 'diamonds_500', card: 'assets/diamond/topup/topup_500_q85.webp', icon: 'assets/icons/diamondiconsmall_q85.webp' },
-    { id: 'topup_usd_5_9', name: "4,000 Diamonds", desc: "Top up 4,000 diamonds for $5.90.", price: 0, type: 'topup', vipCat: 'stone', usd: 5.9, diamonds: 4000, payLink: 'https://buy.stripe.com/6oUdRaa7E4Ro9Qy5Gl0Fi01', playSku: 'diamonds_4000', card: 'assets/diamond/topup/topup_4000_q85.webp', icon: 'assets/icons/diamondiconsmall_q85.webp' },
-    { id: 'topup_usd_9_9', name: "8,000 Diamonds", desc: "Top up 8,000 diamonds for $9.90.", price: 0, type: 'topup', vipCat: 'stone', usd: 9.9, diamonds: 8000, payLink: 'https://buy.stripe.com/eVq14o93AbfM0fY8Sx0Fi02', playSku: 'diamonds_8000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
-    { id: 'topup_usd_19', name: "18,000 Diamonds", desc: "Top up 18,000 diamonds for $19.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 19, diamonds: 18000, payLink: 'https://buy.stripe.com/cNiaEY2FcdnU2o60m10Fi03', playSku: 'diamonds_18000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
-    { id: 'topup_usd_29', name: "30,000 Diamonds", desc: "Top up 30,000 diamonds for $29.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 29, diamonds: 30000, payLink: 'https://buy.stripe.com/00w4gAbbIbfM6Emd8N0Fi04', playSku: 'diamonds_30000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
+    // Real-money top-up: opens Xsolla checkout on the web. Diamonds are credited by the server after payment is confirmed.
+    // playSku: the product ID, the same in Google Play (Android app, play-billing.js) and Xsolla (web, xsolla/catalog.json).
+    { id: 'topup_usd_1', name: "500 Diamonds", desc: "Top up 500 diamonds for $1.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 1, diamonds: 500, playSku: 'diamonds_500', card: 'assets/diamond/topup/topup_500_q85.webp', icon: 'assets/icons/diamondiconsmall_q85.webp' },
+    { id: 'topup_usd_5_9', name: "4,000 Diamonds", desc: "Top up 4,000 diamonds for $5.90.", price: 0, type: 'topup', vipCat: 'stone', usd: 5.9, diamonds: 4000, playSku: 'diamonds_4000', card: 'assets/diamond/topup/topup_4000_q85.webp', icon: 'assets/icons/diamondiconsmall_q85.webp' },
+    { id: 'topup_usd_9_9', name: "8,000 Diamonds", desc: "Top up 8,000 diamonds for $9.90.", price: 0, type: 'topup', vipCat: 'stone', usd: 9.9, diamonds: 8000, playSku: 'diamonds_8000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
+    { id: 'topup_usd_19', name: "18,000 Diamonds", desc: "Top up 18,000 diamonds for $19.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 19, diamonds: 18000, playSku: 'diamonds_18000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
+    { id: 'topup_usd_29', name: "30,000 Diamonds", desc: "Top up 30,000 diamonds for $29.00.", price: 0, type: 'topup', vipCat: 'stone', usd: 29, diamonds: 30000, playSku: 'diamonds_30000', icon: 'assets/icons/diamondiconsmall_q85.webp' },
     { id: 'vip_pass', name: "VIP Pass (30 days)", desc: "Auto stage, 3x battle speed, Get Resurrection Potion everyday.", price: 4000, type: 'vip', days: 30, icon: 'assets/shop/diamond/vip31.png' },
     { id: 'vip_7d', name: "VIP Pass (7 days)", desc: "Auto stage, 3x battle speed, Get Resurrection Potion everyday.", price: 1200, type: 'vip', days: 7, icon: 'assets/shop/diamond/vip7.png' },
     { id: 'vip_1d', name: "VIP Pass (1 day)", desc: "Auto stage, 3x battle speed, Get Resurrection Potion everyday.", price: 200, type: 'vip', days: 1, icon: 'assets/shop/diamond/vip1.png' },
@@ -1013,7 +1013,7 @@ function useArtPanel() {
     const panel = document.getElementById('game-modal')?.firstElementChild;
     if (panel) panel.classList.add('art-panel');
 }
-// Waiting for Stripe: the top-up artwork with an OK button over its OK area
+// Waiting for checkout (Xsolla): the top-up artwork with an OK button over its OK area
 function showTopUpWaiting() {
     showModal('', '', `<div style="position:relative; width:min(92vw, 560px); aspect-ratio:1200 / 896; margin:0 auto; background:url(assets/diamond/topup_waiting_q85.webp) center / 100% 100% no-repeat;">
         <button onclick="closeModal()" aria-label="OK" style="position:absolute; left:34.2%; top:72.3%; width:31.7%; height:11.6%; background:transparent; border:0; cursor:pointer;"></button>
@@ -5049,7 +5049,7 @@ function useInventoryPotion(index) {
     return true;
 }
 
-// Opens the Stripe payment link. client_reference_id carries the player's Supabase user ID so the webhook knows who to credit.
+// Opens checkout for a top-up pack: Xsolla on the web (openXsollaCheckout), Google Play in the Android app.
 // In the Android app the top-up goes through Google Play instead (Play policy; play-billing.js).
 function openDiamondTopUp(item) {
     const uid = typeof cloudUserId !== 'undefined' ? cloudUserId : null;
@@ -5059,13 +5059,37 @@ function openDiamondTopUp(item) {
         playBuy(item);
         return;
     }
-    if (!item.payLink) { floatFailAt('This pack is not available yet'); return; }
+    if (!item.playSku) { floatFailAt('This pack is not available yet'); return; }
     if (!uid) { floatFailAt('Sign in with Google to top up'); return; }
-    const ref = uid + (item.creditTag ? '|' + item.creditTag : ''); // '|gold' tells the webhook to credit gold, not diamonds
-    const url = item.payLink + '?client_reference_id=' + encodeURIComponent(ref);
-    window.open(url, '_blank', 'noopener');
-    if (typeof startTopUpWatch === 'function') startTopUpWatch();
-    showTopUpWaiting();
+    openXsollaCheckout(item);
+}
+
+// Web top-up through Xsolla: the xsolla-token server function makes a checkout for this player and pack, and
+// xsolla-webhook records the pack after payment. The window opens at the click (so it is not blocked as a pop-up)
+// and is pointed at Xsolla once the checkout address arrives.
+let xsollaBusy = false;
+async function openXsollaCheckout(item) {
+    if (xsollaBusy) return;
+    if (typeof cloudInitClient !== 'function' || !cloudInitClient()) { floatFailAt('Top-up needs the cloud. Sign in first.'); return; }
+    xsollaBusy = true;
+    const win = window.open('', '_blank');
+    if (win) { try { win.document.title = 'Rune Thread'; win.document.body.style.cssText = 'background:#111;color:#ccc;font:16px sans-serif;padding:24px'; win.document.body.textContent = 'Opening checkout...'; } catch (e) { } }
+    try {
+        const lang = typeof currentLanguage !== 'undefined' && currentLanguage === 'th' ? 'th' : 'en';
+        const { data, error } = await cloudClient.functions.invoke('xsolla-token', { body: { sku: item.playSku, lang } });
+        let msg = '';
+        if (error) {
+            try { msg = (await error.context.json()).error || ''; } catch (e) { }
+            msg = msg || 'Checkout is not available right now';
+        } else if (!data || !data.ok || !data.url) msg = (data && data.error) || 'Checkout is not available right now';
+        if (msg) { if (win) win.close(); floatFailAt(msg); return; }
+        if (win && !win.closed) win.location.href = data.url;
+        else window.location.href = data.url; // pop-up blocked: open checkout in this tab instead
+        if (typeof startTopUpWatch === 'function') startTopUpWatch();
+        showTopUpWaiting();
+    } finally {
+        xsollaBusy = false;
+    }
 }
 
 function getItemBasePrice(item) {

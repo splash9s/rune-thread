@@ -1,11 +1,11 @@
 // ==========================================
 // GOOGLE PLAY BILLING (Android app only)
 // Google Play requires its own billing for diamonds and gold sold inside the Android app, so there the top-ups
-// use Play instead of the Stripe links. The website keeps Stripe.
+// use Play instead of Xsolla checkout. The website uses Xsolla.
 // - Digital Goods API: Play prices for the shop, and purchases that were paid but not finished yet.
 // - Payment Request API: opens Google Play's purchase sheet.
 // After payment, the play-purchase server function checks the purchase with Google, records it in diamond_topups
-// and consumes it (so the pack can be bought again). The game then claims it like a Stripe top-up.
+// and consumes it (so the pack can be bought again). The game then claims it like a web top-up.
 // Each top-up in DIAMOND_SHOP_ITEMS (ui.js) names its Play product with playSku.
 // The Capacitor app (android-cap/) has no Digital Goods API: there the same steps go through its own plugin
 // (RuneThread.billingPrices / billingBuy / billingPurchases, android-cap/.../RuneThreadPlugin.java). Same server check.
