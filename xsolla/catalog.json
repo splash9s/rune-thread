@@ -1,0 +1,313 @@
+{
+  "virtual_currency": [
+    {
+      "sku": "diamonds",
+      "type": "virtual_currency",
+      "name": {
+        "en": "Diamonds",
+        "th": "เพชร"
+      },
+      "description": {
+        "en": "Premium currency in Rune Thread.",
+        "th": "สกุลเงินพรีเมียมใน Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds.webp",
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": false,
+      "is_hard": true,
+      "order": 1,
+      "groups": [],
+      "attributes": [],
+      "prices": [],
+      "vc_prices": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "gold",
+      "type": "virtual_currency",
+      "name": {
+        "en": "Gold",
+        "th": "ทอง"
+      },
+      "description": {
+        "en": "Gold for Rune Thread.",
+        "th": "ทองสำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/gold.webp",
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": false,
+      "is_hard": true,
+      "order": 2,
+      "groups": [],
+      "attributes": [],
+      "prices": [],
+      "vc_prices": [],
+      "regions": [],
+      "media_list": []
+    }
+  ],
+  "virtual_currency_packages": [
+    {
+      "sku": "diamonds_500",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "500 Diamonds",
+        "th": "เพชร 500"
+      },
+      "description": {
+        "en": "500 Diamonds for Rune Thread.",
+        "th": "เพชร 500 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds_500.webp",
+      "content": [
+        {
+          "sku": "diamonds",
+          "quantity": 500
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 1.0,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 1,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "diamonds_4000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "4,000 Diamonds",
+        "th": "เพชร 4,000"
+      },
+      "description": {
+        "en": "4,000 Diamonds for Rune Thread.",
+        "th": "เพชร 4,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds_4000.webp",
+      "content": [
+        {
+          "sku": "diamonds",
+          "quantity": 4000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 5.9,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 2,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "diamonds_8000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "8,000 Diamonds",
+        "th": "เพชร 8,000"
+      },
+      "description": {
+        "en": "8,000 Diamonds for Rune Thread.",
+        "th": "เพชร 8,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds_8000.webp",
+      "content": [
+        {
+          "sku": "diamonds",
+          "quantity": 8000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 9.9,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 3,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "diamonds_18000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "18,000 Diamonds",
+        "th": "เพชร 18,000"
+      },
+      "description": {
+        "en": "18,000 Diamonds for Rune Thread.",
+        "th": "เพชร 18,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds_18000.webp",
+      "content": [
+        {
+          "sku": "diamonds",
+          "quantity": 18000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 19.0,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 4,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "diamonds_30000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "30,000 Diamonds",
+        "th": "เพชร 30,000"
+      },
+      "description": {
+        "en": "30,000 Diamonds for Rune Thread.",
+        "th": "เพชร 30,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/diamonds_30000.webp",
+      "content": [
+        {
+          "sku": "diamonds",
+          "quantity": 30000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 29.0,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 5,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "gold_30000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "30,000 Gold",
+        "th": "ทอง 30,000"
+      },
+      "description": {
+        "en": "30,000 Gold for Rune Thread.",
+        "th": "ทอง 30,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/gold_30000.webp",
+      "content": [
+        {
+          "sku": "gold",
+          "quantity": 30000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 1.0,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 6,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    },
+    {
+      "sku": "gold_100000",
+      "type": "bundle",
+      "bundle_type": "virtual_currency_package",
+      "name": {
+        "en": "100,000 Gold",
+        "th": "ทอง 100,000"
+      },
+      "description": {
+        "en": "100,000 Gold for Rune Thread.",
+        "th": "ทอง 100,000 สำหรับ Rune Thread"
+      },
+      "image_url": "https://rune-thread.com/xsolla/images/gold_100000.webp",
+      "content": [
+        {
+          "sku": "gold",
+          "quantity": 100000
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "amount": 2.9,
+          "is_default": true,
+          "is_enabled": true
+        }
+      ],
+      "vc_prices": [],
+      "is_free": false,
+      "is_enabled": true,
+      "is_show_in_store": true,
+      "order": 7,
+      "groups": [],
+      "attributes": [],
+      "regions": [],
+      "media_list": []
+    }
+  ]
+}
